@@ -1,0 +1,16 @@
+import { createRequire } from 'node:module';
+const require = createRequire(new URL('./_npm/', import.meta.url));
+const { chromium } = require('playwright');
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const c = await b.newContext({ viewport: { width: 812, height: 375 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto('http://localhost:8931/?seed=7&auto=solo');
+await p.waitForFunction(() => window.__eldvakt && window.__eldvakt.G.started, null, { timeout: 60000 });
+await p.evaluate(() => { const { G } = window.__eldvakt; const t = G.world.objs.filter(o => o.kind === 'tree').sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]; G.me.x = t.x - 1.1; G.me.z = t.z + 0.8; G.me.r = Math.atan2(t.x - G.me.x, t.z - G.me.z); window.__ev = []; for (const n of ['pointerdown','pointerup','pointercancel','pointerleave','touchstart']) document.getElementById('btnUse').addEventListener(n, e => window.__ev.push(n)); });
+await p.waitForTimeout(400);
+const box = await p.locator('#btnUse').boundingBox();
+const cdp = await c.newCDPSession(p);
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 40, y: box.y + 40, id: 2 }] });
+await p.waitForTimeout(3000);
+console.log(box, await p.evaluate(() => { const { G, input } = window.__eldvakt; return { ev: window.__ev, btn: input.btnUse, sw: G.me.sw, wood: G.S.pl.host.wood, target: G.target && G.target.label, el: document.elementFromPoint(736, 300)?.id }; }));
+await b.close();
