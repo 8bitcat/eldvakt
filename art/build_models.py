@@ -549,6 +549,63 @@ def troll():
     return model("troll", parts)
 
 
+def rae():
+    """Rået: lång, smal, kutryggig skepnad av bark och mossa med ett blekt näveransikte och röda ögon.
+    Mörk med flit – i natten ska man först bara se ögonen mellan träden."""
+    bark, bark2, moss, lav, face = "#2a221c", "#3a2f25", "#263a26", "#6f7a62", "#bfb7a2"
+    parts = []
+    b = B(501)
+    b.add("ico", bark, scale=(0.3, 0.24, 0.26), loc=(0, 0, 1.32), jitter=0.04, vary=0.12)  # höft
+    b.add("cone", bark2, seg=6, r1=0.17, r2=0.27, depth=0.85, loc=(0, -0.02, 1.38), rot=(-0.32, 0, 0), jitter=0.03, vary=0.12)  # midja → bröst
+    b.add("ico", bark, scale=(0.46, 0.32, 0.36), loc=(0, -0.24, 2.2), rot=(-0.4, 0, 0), jitter=0.05, vary=0.12, top=bark2)  # bröstkorg
+    b.add("ico", bark2, scale=(0.36, 0.26, 0.2), loc=(0, 0.02, 2.42), jitter=0.04, vary=0.12)  # puckel
+    for k in range(4):  # revben av rötter
+        b.add("cyl", "#4a3a2c", seg=4, r1=0.025, depth=0.62, loc=(-0.31, -0.42 + k * 0.02, 1.92 + k * 0.11), rot=(0, math.pi / 2, 0.08 * k), vary=0.06)
+    b.add("ico", moss, scale=(0.5, 0.34, 0.14), loc=(0, -0.06, 2.55), jitter=0.05, vary=0.15)  # mossa på axlarna
+    for i in range(9):  # skägglav som hänger från axlar och bröst
+        x = -0.4 + i * 0.1
+        y = -0.35 + abs(x) * 0.4
+        b.add("cone", lav, seg=3, r1=0.05, r2=0.0, depth=0.35 + (i % 3) * 0.12, loc=(x, y, 2.48 - abs(x) * 0.3), rot=(math.pi + 0.08, 0, 0), vary=0.1)
+    parts.append(b.obj("body", (0, 0, 0)))
+
+    b = B(502)
+    b.add("ico", face, scale=(0.2, 0.2, 0.3), loc=(0, -0.05, 0.12), jitter=0.025, vary=0.06)  # långt näveransikte
+    b.add("cone", face, seg=5, r1=0.13, r2=0.05, depth=0.26, loc=(0, -0.08, -0.06), rot=(math.pi - 0.15, 0, 0), vary=0.06)  # käke
+    for x in (-0.075, 0.075):
+        b.add("box", "#0c0908", scale=(0.085, 0.05, 0.1), loc=(x, -0.235, 0.17), vary=0)  # ögonhålor
+    b.add("box", "#0c0908", scale=(0.12, 0.04, 0.025), loc=(0, -0.2, -0.12), vary=0)  # mun
+    b.add("ico", moss, scale=(0.3, 0.3, 0.32), loc=(0, 0.1, 0.24), jitter=0.05, vary=0.14)  # huva av mossa
+    b.add("ico", bark, scale=(0.26, 0.24, 0.12), loc=(0, 0.04, 0.46), jitter=0.04, vary=0.12)
+    for x in (-1, 1):  # två korta, knotiga kvistar ur huvan
+        b.add("cone", "#4a3a2c", seg=4, r1=0.035, r2=0.0, depth=0.3, loc=(x * 0.12, 0.08, 0.46), rot=(-0.4, x * 0.5, 0), vary=0.06)
+    head = b.obj("head", (0, -0.42, 2.58))
+    parts.append(head)
+    b = B(503)
+    for x in (-0.075, 0.075):
+        b.add("ico", "#ff2a16", scale=(0.045, 0.03, 0.04), loc=(x, -0.255, 0.17), vary=0)
+    eyes = b.obj("eyes", (0, 0, 0))
+    eyes.parent = head
+
+    for side, x in (("L", 0.44), ("R", -0.44)):  # armar som når nästan till marken
+        b = B(504)
+        b.add("cone", bark2, seg=5, r1=0.09, r2=0.06, depth=0.85, loc=(0, 0, 0), rot=(math.pi, 0, 0), jitter=0.02, vary=0.1)
+        b.add("ico", bark, scale=0.08, loc=(0, 0, -0.85), vary=0.08)
+        b.add("cone", bark, seg=5, r1=0.07, r2=0.045, depth=0.8, loc=(0, 0, -0.85), rot=(math.pi, 0, 0), jitter=0.015, vary=0.1)
+        for k in (-1, 0, 1):  # långa kvistfingrar
+            b.add("cone", "#4a3a2c", seg=3, r1=0.028, r2=0.0, depth=0.42, loc=(k * 0.045, -0.02, -1.62), rot=(math.pi - 0.25, k * 0.3, 0), vary=0.05)
+        b.add("cone", lav, seg=3, r1=0.04, r2=0.0, depth=0.3, loc=(0, 0.04, -0.2), rot=(math.pi, 0, 0), vary=0.1)
+        parts.append(b.obj("arm" + side, (x, -0.28, 2.42)))
+    for side, x in (("L", 0.17), ("R", -0.17)):  # smala ben med bakåtböjd led
+        b = B(505)
+        b.add("cone", bark2, seg=5, r1=0.1, r2=0.07, depth=0.65, loc=(0, 0, 0), rot=(math.pi - 0.18, 0, 0), jitter=0.015, vary=0.1)
+        b.add("cone", bark, seg=5, r1=0.07, r2=0.05, depth=0.66, loc=(0, 0.12, -0.64), rot=(math.pi + 0.18, 0, 0), vary=0.1)
+        b.add("box", bark, scale=(0.13, 0.32, 0.06), loc=(0, -0.06, -1.28), vary=0.08)  # rotfot
+        for k in (-1, 1):
+            b.add("cone", "#4a3a2c", seg=3, r1=0.03, r2=0.0, depth=0.22, loc=(k * 0.05, -0.2, -1.29), rot=(math.pi / 2 + 0.1, 0, 0), vary=0.05)
+        parts.append(b.obj("leg" + side, (x, 0, 1.3)))
+    return model("rae", parts)
+
+
 # ---------------------------------------------------------------- kör
 
 def main():
@@ -583,6 +640,7 @@ def main():
     player()
     skugga()
     troll()
+    rae()
 
     def tree(o):
         return [o] + [c for ch in o.children for c in tree(ch)]

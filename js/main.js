@@ -211,6 +211,13 @@ function handleEvent(ev) {
     case 'catk': gfx.creatureAttack(ev.id); sfx.growl(); break;
     case 'chit': gfx.creatureHit(ev.id); sfx.hit(); break;
     case 'cdie': gfx.puff(ev.x, ev.z); sfx.poof(); break;
+    case 'rae': {
+      const c = G.S.cr.find(x => x[0] === ev.id);
+      if (!c) break;
+      const dx = c[2] - G.me.x, d = Math.hypot(dx, c[3] - G.me.z), pan = dx / 15;
+      if (ev.k === 'stare') sfx.raeStare(pan, d); else if (ev.k === 'run') sfx.raeRun(pan, d); else sfx.raeShy(pan, d);
+      break;
+    }
     case 'over':
       if (G.sim) localStorage.removeItem(LS + 'save');
       if (ev.won) endScreen('Skogen är trygg!', `Alla fyra vårdkasar brinner och mörkret har dragit sig undan. Ni klarade det på ${G.S.day} ${G.S.day === 1 ? 'dag' : 'dagar'}.`);
@@ -299,7 +306,7 @@ function findTarget(my) {
     const s = d - dot * 0.9 + bias;
     if (s < bs) { bs = s; best = mk(); best.x = x; best.z = z; }
   };
-  for (const [id, type, x, z] of S.cr) consider(x, z, type ? 3.9 : 3.1, -4, () => ({ t: 'cre', id, act: true, swing: true, label: 'Slå!', icon: '⚔️', mr: type ? 1.7 : 1.0 }));
+  for (const [id, type, x, z] of S.cr) consider(x, z, [3.1, 3.9, 3.5][type], -4, () => ({ t: 'cre', id, act: true, swing: true, label: 'Slå!', icon: '⚔️', mr: [1.0, 1.7, 1.25][type] }));
   G.world.near(p.x, p.z, o => {
     if (o.gone || o.kind === 'rock') return;
     const [label, icon] = LABEL[o.kind];
@@ -322,7 +329,7 @@ function findTarget(my) {
 
 // ------------------------------------------------------------------ mätare och meddelanden
 const el = {};
-for (const id of ['hpBar', 'huBar', 'dayLbl', 'clockBar', 'fireLvl', 'fuelBar', 'fireNext', 'wood', 'food', 'scrap', 'lit', 'hint', 'btnUse', 'btnEat', 'fire', 'arrows', 'downMsg', 'vignette', 'room']) el[id] = $(id);
+for (const id of ['hpBar', 'huBar', 'dayLbl', 'clockBar', 'fireLvl', 'fuelBar', 'fireNext', 'wood', 'food', 'scrap', 'lit', 'hint', 'btnUse', 'btnEat', 'fire', 'arrows', 'downMsg', 'vignette', 'room', 'dread']) el[id] = $(id);
 let lastHint = '', arrowEls = [];
 function hud(S, me) {
   if (!me) return;
@@ -367,6 +374,17 @@ function hud(S, me) {
     a.style.transform = `translate(${innerWidth / 2 + dx * rx - 16}px, ${innerHeight / 2 + 20 + dz * ry - 16}px)`;
     a.innerHTML = `${p.icon}<small>${Math.round(p.d)} m</small>`;
   });
+  // Rået: ljud från rätt håll och en röd skugga i kanten när det stirrar eller rusar nära
+  const raes = [];
+  let dread = 0;
+  for (const c of S.cr) if (c[1] === 2) {
+    const dx = c[2] - me.x, d = Math.hypot(dx, c[3] - me.z);
+    raes.push({ id: c[0], d, pan: dx / 15, st: c[6] });
+    if (c[6] === 1 || c[6] === 2) dread = Math.max(dread, Math.min(1, (24 - d) / 16) * (c[6] === 2 ? 1 : 0.6));
+  }
+  sfx.rae(raes);
+  G.dread = (G.dread || 0) + (Math.max(0, dread) - (G.dread || 0)) * 0.08;
+  el.dread.style.opacity = G.dread.toFixed(3);
   const fd = Math.hypot(me.x, me.z);
   sfx.ambience(S.fire.fuel > 0 ? Math.max(0, 0.16 * (1 - fd / 30)) : 0, S.phase === 'night' ? 0.05 : 0);
 }

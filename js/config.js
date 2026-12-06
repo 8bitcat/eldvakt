@@ -1,5 +1,5 @@
 // ELDVAKT — spelets siffror samlade på ett ställe.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const C = {
   WORLD_R: 112,          // skogens radie
@@ -31,10 +31,19 @@ export const C = {
   SNAP_HZ: 10,
   POS_HZ: 15,
   MAX_PLAYERS: 6,
+  // Rået: hörs långt innan det syns, stannar och stirrar, rusar sedan fram
+  RAE_HEAR: 75,          // så långt bort det hörs
+  RAE_STALK: 1.9,        // smyger
+  RAE_RUN: 8.2,          // rusar (spelaren springer 5.6)
+  RAE_STARE_D: 12,       // här stannar det och stirrar
+  RAE_DMG: 34,
 };
 
+export const CR_TYPES = ['skugga', 'troll', 'rae'];   // index skickas över nätet
+export const RAE = { STALK: 0, STARE: 1, RUN: 2, FLEE: 3, AWAY: 4 };
+
 export const CRAFTS = [
-  { id: 'torch', name: 'Fackla', icon: '🔥', desc: 'Lyser i mörkret. Skuggorna tvekar innan de anfaller.', wood: 2, scrap: 1, lvl: 1 },
+  { id: 'torch', name: 'Fackla', icon: '🔥', desc: 'Lyser i mörkret. Skuggorna tvekar, och Rået vänder oftast när det ser lågan.', wood: 2, scrap: 1, lvl: 1 },
   { id: 'bag', name: 'Stor ryggsäck', icon: '🎒', desc: 'Bär 20 ved i stället för 10.', wood: 0, scrap: 4, lvl: 2 },
   { id: 'axe2', name: 'Vass yxa', icon: '🪓', desc: 'Fäller träd dubbelt så fort.', wood: 4, scrap: 6, lvl: 3 },
   { id: 'spear', name: 'Spjut', icon: '🗡️', desc: 'Tre gånger så hårda slag mot skogens väsen.', wood: 4, scrap: 5, lvl: 3 },

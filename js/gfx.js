@@ -1,11 +1,11 @@
 // ELDVAKT — allt som syns: skogen, lägret, figurerna, ljuset.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { C } from './config.js';
+import { C, CR_TYPES, RAE } from './config.js';
 
 const MODELS = ['pine_a', 'pine_b', 'pine_c', 'birch', 'stump', 'rock_a', 'rock_b', 'bush', 'bush_berries', 'mushroom', 'grass', 'fern',
   'flower_w', 'flower_b', 'flower_y', 'campfire', 'logpile', 'scrap', 'chest', 'beacon', 'runestone', 'tent', 'workbench',
-  'axe', 'axe2', 'torch', 'spear', 'player', 'skugga', 'troll'];
+  'axe', 'axe2', 'torch', 'spear', 'player', 'skugga', 'troll', 'rae'];
 const NO_SHADOW = new Set(['grass', 'fern', 'flower_w', 'flower_b', 'flower_y', 'mushroom']);
 const BEACON_FLAME_Y = 4.25;
 
@@ -165,6 +165,16 @@ export class Gfx {
   shake(id) { this.shakes.push({ o: this.w.objs[id], t: 0 }); }
   setBeacon(i, lit) { const b = this.beaconFx[i]; b.lit = lit; b.flame.visible = lit; b.ring.visible = lit; }
 
+  glowMat() {
+    if (!this._glow) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+      const x = cv.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,170,140,1)'); g.addColorStop(0.22, 'rgba(255,40,20,1)'); g.addColorStop(0.5, 'rgba(255,20,10,.35)'); g.addColorStop(1, 'rgba(255,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+      this._glow = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, fog: false });   // lyser igenom löven
+    }
+    return this._glow;
+  }
   makeRing() {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 80), new THREE.MeshBasicMaterial({ color: '#ffb866', transparent: true, opacity: 0.3, depthWrite: false }));
     m.rotation.x = -Math.PI / 2;
@@ -285,6 +295,30 @@ export class Gfx {
       P.armR.rotation.x = -0.55 + Math.sin(t * 2.1 + 1.7) * 0.25 - a * 1.4;
       P.armL.rotation.z = 0.12; P.armR.rotation.z = -0.12;
       P.head.rotation.z = Math.sin(t * 1.3) * 0.12; P.head.rotation.x = -a * 0.3;
+    } else if (c.kind === 'rae') {
+      // smyger med långa, långsamma kliv · står still och stirrar · rusar framåtlutat
+      const st = c.st, run = st === RAE.RUN || st === RAE.FLEE, still = st === RAE.STARE || st === RAE.AWAY;
+      c.wk = lerp(c.wk || 0, still ? 0 : 1, Math.min(1, dt * 6));
+      c.stride = (c.stride || 0) + dt * (run ? 11 : 3.4) * c.wk;
+      const s = Math.sin(c.stride) * c.wk;
+      P.legL.rotation.x = s * (run ? 0.85 : 0.5); P.legR.rotation.x = -s * (run ? 0.85 : 0.5);
+      const lean = lerp(c.root.rotation.x, run ? 0.24 : still ? -0.03 : 0.06, Math.min(1, dt * 5));
+      c.root.rotation.x = lean;
+      P.armL.rotation.x = (run ? 0.9 : -s * 0.35) + lean * 0.5 - a * 2.2;
+      P.armR.rotation.x = (run ? 0.9 : s * 0.35) + lean * 0.5 - a * 2.2;
+      P.armL.rotation.z = 0.08; P.armR.rotation.z = -0.08;
+      // stirrar: huvudet vrids långsamt på sned
+      const tilt = still ? Math.sin(this.time * 0.7 + c.ph) * 0.32 : Math.sin(c.stride * 0.5) * 0.05;
+      P.head.rotation.z = lerp(P.head.rotation.z, tilt, Math.min(1, dt * 3));
+      P.head.rotation.x = lerp(P.head.rotation.x, run ? -0.35 : 0, Math.min(1, dt * 5));
+      c.root.position.y = Math.abs(Math.cos(c.stride)) * 0.08 * c.wk;
+      // ögonen glöder i mörkret, och starkast när det stirrar
+      const glow = clamp01(this.dark * 1.15) * (still ? 1 + 0.25 * Math.sin(this.time * 3.1) : run ? 1.2 : 0.75);
+      for (const e of c.glow) {
+        if (e.userData.halo) { e.material.opacity = Math.min(1, glow) * 0.32; e.scale.setScalar(1.6 + glow * 1.4); }
+        else { e.material.opacity = Math.min(1, glow); e.scale.setScalar(0.32 + glow * 0.22); }
+      }
+      c.ring.visible = st === RAE.STARE || st === RAE.RUN;
     } else {
       const s = Math.sin(t * 4.2);
       P.legL.rotation.x = s * 0.45; P.legR.rotation.x = -s * 0.45;
@@ -342,20 +376,30 @@ export class Gfx {
 
     // väsen
     const seen = new Set();
-    for (const [id, type, x, z, rot] of S.cr) {
+    for (const [id, type, x, z, rot, , st] of S.cr) {
       seen.add(id);
       let c = this.creatures[id];
+      const kind = CR_TYPES[type] || 'skugga';
       if (!c) {
-        c = this.creatures[id] = this.makeChar(type ? 'troll' : 'skugga');
-        c.x = x; c.z = z; c.rot = rot; c.grow = type ? 1.15 : 1; c.g.scale.setScalar(0.01);
+        c = this.creatures[id] = this.makeChar(kind);
+        c.x = x; c.z = z; c.rot = rot; c.grow = kind === 'troll' ? 1.15 : 1; c.g.scale.setScalar(kind === 'rae' ? 1 : 0.01);
         if (!this.dangerMat) {
           this.dangerMat = new THREE.MeshBasicMaterial({ color: '#ff3b2f', transparent: true, opacity: 0.4, depthWrite: false, fog: false });
           this.dangerGeo = new THREE.RingGeometry(0.7, 1, 24).rotateX(-Math.PI / 2);
         }
         const ring = new THREE.Mesh(this.dangerGeo, this.dangerMat);
-        ring.position.y = 0.3; ring.scale.setScalar(type ? 1.7 : 1.0); c.g.add(ring);
+        ring.position.y = 0.3; ring.scale.setScalar(kind === 'troll' ? 1.7 : kind === 'rae' ? 1.25 : 1.0); c.g.add(ring); c.ring = ring;
+        if (kind === 'rae') {             // två röda glöd som syns genom dimman
+          c.glow = [-0.075, 0.075, 0].map(ex => {
+            const sp = new THREE.Sprite(this.glowMat().clone());
+            sp.position.set(ex, 0.17, 0.27); sp.renderOrder = 5; c.parts.head.add(sp);
+            return sp;
+          });
+          c.glow[2].userData.halo = true;
+        }
         this.scene.add(c.g);
       }
+      c.st = st;
       const f = Math.min(1, dt * 10);
       c.x = lerp(c.x, x, f); c.z = lerp(c.z, z, f); c.rot = angLerp(c.rot, rot, f);
       c.g.position.set(c.x, 0, c.z); c.g.rotation.y = c.rot;
