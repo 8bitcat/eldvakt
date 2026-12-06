@@ -3,3 +3,5 @@ Saved/
 shots/
 node_modules/
 *.blend1
+app/www/
+app/node_modules/

@@ -1,0 +1,12 @@
+{
+  "appId": "io.eightbitcat.eldvakt",
+  "appName": "Eldvakt",
+  "webDir": "www",
+  "backgroundColor": "#0b1016",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  }
+}

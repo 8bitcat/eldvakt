@@ -319,7 +319,7 @@ export class Gfx {
     this.flame.visible = fk > 0;
     this.flame.userData.size = 0.9 + S.fire.lvl * 0.18;
     this.animFlame(this.flame, fk);
-    this.fireLight.intensity = fk * flick * lerp(14, 95, k) * (0.7 + S.fire.lvl * 0.12);
+    this.fireLight.intensity = fk * flick * lerp(10, 62, k) * (0.7 + S.fire.lvl * 0.12);
     this.fireLight.distance = fr * 2.1 + 8;
     this.ring.visible = fr > 0; this.ring.scale.setScalar(Math.max(0.01, fr)); this.ring.material.opacity = lerp(0.14, 0.5, k);
     for (const b of this.beaconFx) if (b.lit) { this.animFlame(b.flame, 1); b.light.intensity = flick * lerp(10, 70, k); b.ring.material.opacity = lerp(0.14, 0.5, k); }
@@ -402,6 +402,7 @@ export class Gfx {
       this.camInit = true;
       this.cam.position.set(this.camT.x, 13.5 * far, this.camT.z + 10.5 * far);
       this.cam.lookAt(this.camT.x, 1, this.camT.z - 0.5);
+      if (this.camOverride) { this.cam.position.fromArray(this.camOverride.pos); this.cam.lookAt(...this.camOverride.look); }   // för ikon och butiksbilder
       this.sun.position.set(this.camT.x + 22, 42, this.camT.z + 16);
       this.sun.target.position.set(this.camT.x, 0, this.camT.z);
       const ch = this.players[myId];
