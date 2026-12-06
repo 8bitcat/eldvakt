@@ -1,5 +1,5 @@
 // ELDVAKT — spelets siffror samlade på ett ställe.
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export const C = {
   WORLD_R: 112,          // skogens radie

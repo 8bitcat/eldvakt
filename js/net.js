@@ -13,6 +13,7 @@ export class Net {
   constructor() { this.conns = new Map(); this.onData = () => {}; this.onJoin = () => {}; this.onLeave = () => {}; this.onClose = () => {}; }
 
   host(code) {
+    this.code = code;
     return new Promise((res, rej) => {
       let open = false;
       const peer = this.peer = new Peer(PREFIX + code, OPTS);
@@ -45,6 +46,14 @@ export class Net {
     });
   }
 
+  // anropas när värdens app kommer tillbaka från bakgrunden: koppla upp mot signalservern igen
+  revive() {
+    const p = this.peer;
+    if (!p || !this.code) return;
+    if (p.destroyed) this.host(this.code).catch(() => setTimeout(() => this.revive(), 3000));
+    else if (p.disconnected) { try { p.reconnect(); } catch (e) { /* försöker igen nästa gång */ } }
+  }
+  close() { try { this.peer && this.peer.destroy(); } catch (e) { /* redan stängd */ } }
   send(id, msg) { const c = this.conns.get(id); if (c && c.open) c.send(msg); }
   broadcast(msg) { for (const c of this.conns.values()) if (c.open) c.send(msg); }
   toHost(msg) { if (this.hostConn && this.hostConn.open) this.hostConn.send(msg); }

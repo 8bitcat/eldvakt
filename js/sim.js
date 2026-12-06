@@ -15,16 +15,33 @@ export class Sim {
     this.pl = {};
     this.cr = []; this.cid = 1; this.spawns = [];
     this.over = null; this.winT = 0; this.fireOutSaid = false;
+    this.left = {};               // spelare som tappat kontakten, efter nyckel – får tillbaka sina saker
   }
 
   // ---------------------------------------------------------------- spelare
-  addPlayer(id, name, color) {
+  addPlayer(id, name, color, key) {
     const n = Object.keys(this.pl).length, a = n * 1.1 + 0.6;
-    this.pl[id] = { n: name, c: color, x: Math.cos(a) * 3.2, z: Math.sin(a) * 3.2, r: 0, mv: 0, sw: 0, tool: 'axe',
+    this.pl[id] = { k: key, n: name, c: color, x: Math.cos(a) * 3.2, z: Math.sin(a) * 3.2, r: 0, mv: 0, sw: 0, tool: 'axe',
       hp: 100, hu: 100, wood: 0, food: 1, scrap: 0, cap: C.WOOD_CAP, tools: {}, down: false, downT: 0 };
-    return this.pl[id];
+    const p = this.pl[id], s = key && this.left[key];
+    if (s) { delete this.left[key]; Object.assign(p, { hp: s.hp, hu: s.hu, wood: s.wood, food: s.food, scrap: s.scrap, cap: s.cap, tools: { ...s.tools } }); p.back = true; }
+    return p;
   }
-  removePlayer(id) { delete this.pl[id]; }
+  removePlayer(id) { const p = this.pl[id]; if (p && p.k) this.left[p.k] = this.keep(p); delete this.pl[id]; }
+  keep(p) { return { n: p.n, hp: Math.max(40, p.hp), hu: Math.max(30, p.hu), wood: p.wood, food: p.food, scrap: p.scrap, cap: p.cap, tools: { ...p.tools } }; }
+  save() {
+    const players = { ...this.left };
+    for (const id in this.pl) { const p = this.pl[id]; if (p.k) players[p.k] = this.keep(p); }
+    return { t: this.t, day: this.day, phase: this.phase, pt: this.pt, fire: { ...this.fire }, beacons: this.beacons.map(b => ({ ...b })),
+      hp: Array.from(this.hp), gone: this.goneList(), regrow: this.regrow.map(r => ({ ...r })), players,
+      cr: this.cr.map(c => ({ ...c })), cid: this.cid, spawns: this.spawns.map(s => ({ ...s })) };
+  }
+  load(o) {
+    Object.assign(this, { t: o.t, day: o.day, phase: o.phase, pt: o.pt, fire: o.fire, beacons: o.beacons, regrow: o.regrow,
+      cr: o.cr, cid: o.cid, spawns: o.spawns, left: o.players || {} });
+    o.hp.forEach((v, i) => { if (i < this.hp.length) this.hp[i] = v; });
+    for (const i of o.gone) if (i < this.gone.length) this.gone[i] = 1;
+  }
   setPos(id, m) {
     const p = this.pl[id];
     if (!p || p.down) return;

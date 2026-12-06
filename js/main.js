@@ -9,6 +9,9 @@ import { sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
 const LS = 'eldvakt_';
+const myKey = localStorage.getItem(LS + 'key') || (() => { const k = Math.random().toString(36).slice(2, 12); localStorage.setItem(LS + 'key', k); return k; })();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const readSave = () => { try { const s = JSON.parse(localStorage.getItem(LS + 'save')); return s && s.v === 1 && s.sim ? s : null; } catch (e) { return null; } };
 const canvas = $('c');
 const gfx = new Gfx(canvas);
 const input = new Input(canvas);
@@ -20,7 +23,7 @@ const G = {
   me: { x: 0, z: 0, r: 0, mv: 0, sw: 0, tool: 'axe' },
   target: null, useCd: 0, pending: [], snapT: 0, posT: 0, craftOpen: false, lastTick: 0, started: false,
 };
-window.__eldvakt = { G, gfx, input };
+window.__eldvakt = { G, gfx, input, saveGame: () => saveGame() };
 
 // ------------------------------------------------------------------ meny
 let color = +(localStorage.getItem(LS + 'color') || 0) % COLORS.length;
@@ -40,7 +43,15 @@ const myName = () => {
 const menuMsg = t => { $('menuMsg').textContent = t; };
 const busy = on => ['playSolo', 'playHost', 'playJoin'].forEach(id => $(id).disabled = on);
 
-$('playSolo').onclick = () => { sfx.init(); startHost(false); };
+let save = readSave(), resume = !!save;
+if (save) {
+  $('resumeRow').hidden = false;
+  $('optResume').textContent = `Fortsätt ${save.sim.phase === 'night' ? 'natt' : 'dag'} ${save.sim.day}`;
+  const pick = r => { resume = r; $('optResume').classList.toggle('on', r); $('optNew').classList.toggle('on', !r); };
+  $('optResume').onclick = () => pick(true); $('optNew').onclick = () => pick(false);
+}
+const useSave = () => (resume ? save : null);
+$('playSolo').onclick = () => { sfx.init(); startHost(false, useSave()); };
 $('playHost').onclick = async () => {
   sfx.init(); busy(true); menuMsg('Öppnar ett spel …');
   for (let i = 0; i < 4; i++) {
@@ -49,7 +60,7 @@ $('playHost').onclick = async () => {
     catch (e) { if (e.type !== 'unavailable-id') { busy(false); return menuMsg('Det gick inte att öppna ett spel. Finns det internet?'); } }
   }
   if (!G.net) { busy(false); return menuMsg('Det gick inte att öppna ett spel. Försök igen.'); }
-  startHost(true);
+  startHost(true, useSave());
 };
 $('playJoin').onclick = async () => {
   const code = $('code').value.trim().toUpperCase();
@@ -57,21 +68,40 @@ $('playJoin').onclick = async () => {
   sfx.init(); busy(true); menuMsg('Kopplar upp …');
   const net = new Net();
   net.onData = (_, m) => clientData(m);
-  net.onClose = () => { if (G.started && !G.S.over) endScreen('Värden lämnade spelet', 'Spelet avslutades när den som startade det stängde sin sida.'); };
+  net.onClose = () => rejoin();
   try { await net.join(code); }
   catch (e) {
     busy(false);
     return menuMsg(e.type === 'peer-unavailable' ? 'Hittar inget spel med den koden.' : 'Det gick inte att koppla upp. Prova ett annat nät om det inte hjälper att försöka igen.');
   }
   G.net = net; G.mode = 'client'; G.code = code;
-  net.toHost({ t: 'hello', n: myName(), c: COLORS[color] });
+  net.toHost({ t: 'hello', n: myName(), c: COLORS[color], k: myKey });
 };
+
+// tappad kontakt med värden: försök igen i en minut, och få tillbaka sina saker
+async function rejoin() {
+  if (!G.started || G.S.over || G.rejoining) return;
+  G.rejoining = true;
+  for (let i = 0; i < 20 && G.rejoining; i++) {
+    const net = new Net();
+    net.onData = (_, m) => clientData(m);
+    try {
+      await net.join(G.code);
+      const old = G.net; G.net = net; old && old.close();
+      net.onClose = () => { if (G.net === net) { G.rejoining = false; rejoin(); } };
+      net.toHost({ t: 'hello', n: myName(), c: COLORS[color], k: myKey });
+      return;                                   // klart när värden skickar init
+    } catch (e) { net.close(); await sleep(3000); }
+  }
+  if (G.rejoining) { G.rejoining = false; endScreen('Värden försvann', 'Det gick inte att få kontakt med den som startade spelet. Be hen starta igen och gå med med den nya koden – dina saker finns kvar hos värden.'); }
+}
 $('endAgain').onclick = () => location.reload();
 $('craftClose').onclick = () => closeCraft();
 
 // ------------------------------------------------------------------ start
-function startHost(multi) {
-  const seed = +(Q.get('seed') || 0) || Math.floor(Math.random() * 1e9);
+function startHost(multi, saved) {
+  const seed = saved ? saved.seed : +(Q.get('seed') || 0) || Math.floor(Math.random() * 1e9);
+  G.seed = seed;
   G.mode = multi ? 'host' : 'solo';
   G.world = makeWorld(seed);
   gfx.build(G.world);
@@ -79,8 +109,14 @@ function startHost(multi) {
     if (ev.to === undefined || ev.to === G.myId) handleEvent(ev);
     if (G.net) { if (ev.to === undefined) G.net.broadcast({ t: 'e', ev }); else if (ev.to !== G.myId) G.net.send(ev.to, { t: 'e', ev }); }
   });
+  if (saved) {
+    G.sim.load(saved.sim);
+    for (const id of G.sim.goneList()) gfx.setGone(id, true);
+    G.sim.beacons.forEach((b, i) => gfx.setBeacon(i, b.lit));
+    document.body.classList.toggle('night', G.sim.phase === 'night');
+  }
   G.myId = 'host';
-  const p = G.sim.addPlayer('host', myName(), COLORS[color]);
+  const p = G.sim.addPlayer('host', myName(), COLORS[color], myKey);
   G.me.x = p.x; G.me.z = p.z;
   if (multi) {
     const net = G.net, waiting = new Set();
@@ -90,9 +126,11 @@ function startHost(multi) {
       if (m.t === 'hello' && waiting.has(id)) {
         waiting.delete(id);
         if (Object.keys(G.sim.pl).length >= C.MAX_PLAYERS) return net.send(id, { t: 'full' });
-        const q = G.sim.addPlayer(id, String(m.n || 'Vandrare').slice(0, 12), COLORS.includes(m.c) ? m.c : COLORS[0]);
+        const k = typeof m.k === 'string' ? m.k.slice(0, 20) : undefined;
+        if (k) for (const [pid, o] of Object.entries(G.sim.pl)) if (o.k === k && pid !== 'host') G.sim.removePlayer(pid);   // gammal koppling som inte hunnit stängas
+        const q = G.sim.addPlayer(id, String(m.n || 'Vandrare').slice(0, 12), COLORS.includes(m.c) ? m.c : COLORS[0], k);
         net.send(id, { t: 'init', seed, id, x: q.x, z: q.z, gone: G.sim.goneList(), s: G.sim.snapshot() });
-        G.sim.say(undefined, `${q.n} kom till lägret.`);
+        G.sim.say(undefined, q.back ? `${q.n} är tillbaka.` : `${q.n} kom till lägret.`);
       } else if (m.t === 'p') G.sim.setPos(id, m);
       else if (m.t === 'a') G.sim.action(id, m.a);
     };
@@ -103,6 +141,16 @@ function startHost(multi) {
 
 function clientData(m) {
   if (m.t === 'full') { busy(false); return menuMsg('Spelet är fullt (sex spelare).'); }
+  if (m.t === 'init' && G.started) {                 // tillbaka efter tappad kontakt: samma skog, nytt läge
+    G.myId = m.id; G.me.x = m.x; G.me.z = m.z;
+    const g = new Set(m.gone);
+    for (const o of G.world.objs) if (!!o.gone !== g.has(o.id)) gfx.setGone(o.id, g.has(o.id));
+    G.S = m.s; G.lastSnap = performance.now();
+    G.S.beacons.forEach((b, i) => gfx.setBeacon(i, b.lit));
+    G.rejoining = false;
+    toast('Tillbaka i spelet!');
+    return;
+  }
   if (m.t === 'init') {
     G.world = makeWorld(m.seed);
     gfx.build(G.world);
@@ -112,7 +160,7 @@ function clientData(m) {
     G.S.beacons.forEach((b, i) => gfx.setBeacon(i, b.lit));
     begin();
   } else if (!G.started) return;
-  else if (m.t === 's') G.S = m.s;
+  else if (m.t === 's') { G.S = m.s; G.lastSnap = performance.now(); }
   else if (m.t === 'e') handleEvent(m.ev);
 }
 
@@ -123,9 +171,23 @@ function begin() {
   toast('Hugg träd och lägg veden på elden.', 7000);
   setTimeout(() => toast('Tänd de fyra vårdkasarna långt ute i skogen. Pilarna visar vägen.', 8000), 5000);
   setTimeout(() => toast('När natten kommer: stanna i eldens ljus.', 7000), 11000);
-  G.lastTick = performance.now();
+  G.lastTick = G.lastSnap = performance.now();
   requestAnimationFrame(loop);
+  if (G.sim) setInterval(saveGame, 10000);
+  const wake = async () => { try { G.wake = await navigator.wakeLock.request('screen'); } catch (e) { /* stöds inte */ } };
+  wake();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveGame();
+    else { wake(); if (G.net && G.net.revive) G.net.revive(); G.lastTick = performance.now(); }
+  });
+  addEventListener('pagehide', saveGame);
   setInterval(() => { if (performance.now() - G.lastTick > 250) tick(false); }, 200);   // håller spelet igång för de andra om fliken göms
+}
+
+function saveGame() {
+  if (!G.sim) return;
+  if (G.sim.over) return localStorage.removeItem(LS + 'save');
+  try { localStorage.setItem(LS + 'save', JSON.stringify({ v: 1, seed: G.seed, at: Date.now(), sim: G.sim.save() })); } catch (e) { /* fullt */ }
 }
 
 // ------------------------------------------------------------------ händelser från spelreglerna
@@ -150,6 +212,7 @@ function handleEvent(ev) {
     case 'chit': gfx.creatureHit(ev.id); sfx.hit(); break;
     case 'cdie': gfx.puff(ev.x, ev.z); sfx.poof(); break;
     case 'over':
+      if (G.sim) localStorage.removeItem(LS + 'save');
       if (ev.won) endScreen('Skogen är trygg!', `Alla fyra vårdkasar brinner och mörkret har dragit sig undan. Ni klarade det på ${G.S.day} ${G.S.day === 1 ? 'dag' : 'dagar'}.`);
       else endScreen('Elden slocknade', `Mörkret tog lägret natt ${G.S.day}. Försök igen – håll elden vid liv och stanna i ljuset.`);
       break;
@@ -284,6 +347,9 @@ function hud(S, me) {
   el.btnEat.innerHTML = `🍓<b>${me.food}</b>`;
   el.vignette.classList.toggle('cold', !!me.down);
   el.downMsg.hidden = !me.down;
+  const lost = G.mode === 'client' && !S.over && (G.rejoining || performance.now() - G.lastSnap > 3500);
+  $('wait').hidden = !lost;
+  if (lost) $('wait').textContent = G.rejoining ? 'Tappade kontakten med värden. Försöker igen …' : 'Väntar på värden …';
   if (me.down) el.downMsg.textContent = S.fire.fuel > 0 ? `Du föll i mörkret. Elden väcker dig om ${Math.max(0, me.downT)} …` : 'Du föll i mörkret, och elden är släckt. Någon måste tända den.';
 
   // pilar mot elden och de otända vårdkasarna

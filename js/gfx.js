@@ -347,7 +347,13 @@ export class Gfx {
       let c = this.creatures[id];
       if (!c) {
         c = this.creatures[id] = this.makeChar(type ? 'troll' : 'skugga');
-        c.x = x; c.z = z; c.rot = rot; c.grow = 1; c.g.scale.setScalar(0.01);
+        c.x = x; c.z = z; c.rot = rot; c.grow = type ? 1.15 : 1; c.g.scale.setScalar(0.01);
+        if (!this.dangerMat) {
+          this.dangerMat = new THREE.MeshBasicMaterial({ color: '#ff3b2f', transparent: true, opacity: 0.4, depthWrite: false, fog: false });
+          this.dangerGeo = new THREE.RingGeometry(0.7, 1, 24).rotateX(-Math.PI / 2);
+        }
+        const ring = new THREE.Mesh(this.dangerGeo, this.dangerMat);
+        ring.position.y = 0.3; ring.scale.setScalar(type ? 1.7 : 1.0); c.g.add(ring);
         this.scene.add(c.g);
       }
       const f = Math.min(1, dt * 10);
