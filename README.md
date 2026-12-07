@@ -34,6 +34,19 @@ Modellerna har färg per yta (inga texturer). Magenta i spelarmodellen byts mot 
 - **Rövare** från natt 3: människor som inte är rädda för ljuset. Går på spelarna, annars på elden och släcker den.
   Några först, fler för varje natt; från natt 6 har några pilbåge.
 
+## Striden och svårigheten (0.5.0)
+
+- Ett slag knuffar bara fienden en liten bit (0,35 m, troll och bossar knappt alls) och stoppar den kort. Den hinner
+  fram igen före nästa slag och slår tillbaka. Förut nådde den aldrig fram.
+- Skuggorna jagar i flockar om tre–fyra från samma håll och sprider sig runt den de jagar. Rövare kommer från sidorna.
+- Fiendernas liv och skada växer för varje natt, och en stor eld lockar mer (nattens styrka = dag + eldnivå − 2).
+- Man läker 1,4 liv/s i ljuset, bara mätt och inte inom 5 s efter en träff. Mat läker 6. Den som faller tappar
+  sin ved och halva skrotet, och det tar 14 s och 20 bränsle att vakna.
+- Bossarna har mer liv och blir rasande vid halva livet.
+- Svårighet väljs vid nytt spel: **Normal**, **Svår** och **Mardröm** (mer liv, skada, fler fiender, sämre läkning,
+  snabbare hunger). Sista natten kommer tidigast natt 10, 12 eller 15, även om alla vårdkasar brinner tidigare.
+- `tools/strid-test.mjs` mäter striden, `tools/test-v5.mjs` provar menyn och sparfilen i Chromium.
+
 ## Elden, skatterna och slutet
 
 - Elden har fem nivåer och eldstaden byggs om för varje (större ring, härd, resta stenar, stort bål). Nivå 4 och 5

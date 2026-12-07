@@ -30,6 +30,7 @@ const lair = w.areas[0].lair; const boss = sim.cr.find(c => c.boss === 0);
 let bossHits = 0;
 run(60, i => { if (!sim.cr.includes(boss)) return; at(lair.x + 2, lair.z); if (i % 9 === 0) { sim.action('a', { k: 'use', t: 'cre', id: boss.id }); bossHits++; } });
 ok('Stentrollet fälls och ger en eldsjäl', p.souls === 1 && !sim.cr.includes(boss), `slag ${bossHits}, eldsjälar ${p.souls}`);
+sim.fire.fed = 20;   // nästan nivå 2: eldsjälen (12) ska ta den över
 const lvl0 = sim.fire.lvl; at(1, 1); sim.action('a', { k: 'use', t: 'fire' });
 ok('eldsjälen får elden att växa', sim.fire.lvl > lvl0, `nivå ${lvl0} → ${sim.fire.lvl}, bränsle ${Math.round(sim.fire.fuel)}`);
 
@@ -45,8 +46,11 @@ for (const night of [3, 7]) {
 
 // 5. sista natten
 sim.phase = 'day'; sim.pt = 0.5; sim.day = 8; sim.cr = sim.cr.filter(c => c.guard); sim.fire.fuel = 100;
-for (let i = 0; i < 4; i++) { const pos = w.beacons[i]; at(pos.x + 2, pos.z); sim.fire.lvl = 5; p.wood = 60; sim.action('a', { k: 'use', t: 'beacon', i }); }
-ok('alla fyra vårdkasar → sista natten', sim.finale, msgs[msgs.length - 1]);
+for (let i = 0; i < 4; i++) { const pos = w.beacons[i]; at(pos.x + 2, pos.z); sim.fire.lvl = 5; p.wood = 90; sim.action('a', { k: 'use', t: 'beacon', i }); }
+ok('alla fyra vårdkasar dag 8 → sista natten väntar till natt 10', !sim.finale && sim.finalePending, msgs[msgs.length - 1]);
+let fin = 0;
+run(1200, () => { at(1, 1); sim.fire.fuel = 100; if (sim.finale && !fin) fin = sim.day; });
+ok('sista natten kommer natt 10', fin === 10, `kom natt ${fin}`);
 let won = false;
 run(400, () => { at(1, 1); sim.fire.fuel = 100; if (sim.over === 'won') won = true; });
 ok('klarar man sista natten vinner man', won, `över: ${sim.over}, dag ${sim.day}`);

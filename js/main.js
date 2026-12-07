@@ -1,5 +1,5 @@
 // ELDVAKT — huvudprogrammet: meny, spelslinga, det spelaren gör, mätare på skärmen.
-import { C, CRAFTS, COLORS, VERSION, GUARD, ITEMS, CR_TYPES } from './config.js';
+import { C, CRAFTS, COLORS, VERSION, GUARD, ITEMS, CR_TYPES, DIFF } from './config.js';
 import { makeWorld } from './world.js';
 import { Sim } from './sim.js';
 import { Net, makeCode } from './net.js';
@@ -43,12 +43,20 @@ const myName = () => {
 const menuMsg = t => { $('menuMsg').textContent = t; };
 const busy = on => ['playSolo', 'playHost', 'playJoin'].forEach(id => $(id).disabled = on);
 
+// svårighet: gäller nya spel (ett sparat spel behåller sin)
+let diff = DIFF[localStorage.getItem(LS + 'diff')] ? localStorage.getItem(LS + 'diff') : 'normal';
+const showDiff = () => [...$('diffRow').children].forEach(b => b.classList.toggle('on', b.dataset.d === diff));
+[...$('diffRow').children].forEach(b => b.onclick = () => { diff = b.dataset.d; localStorage.setItem(LS + 'diff', diff); showDiff(); });
+showDiff();
+
 let save = readSave(), resume = !!save;
 if (save) {
   $('resumeRow').hidden = false;
-  $('optResume').textContent = `Fortsätt ${save.sim.phase === 'night' ? 'natt' : 'dag'} ${save.sim.day}`;
-  const pick = r => { resume = r; $('optResume').classList.toggle('on', r); $('optNew').classList.toggle('on', !r); };
+  const sd = DIFF[save.sim.diff] && save.sim.diff !== 'normal' ? ` (${DIFF[save.sim.diff].name})` : '';
+  $('optResume').textContent = `Fortsätt ${save.sim.phase === 'night' ? 'natt' : 'dag'} ${save.sim.day}${sd}`;
+  const pick = r => { resume = r; $('optResume').classList.toggle('on', r); $('optNew').classList.toggle('on', !r); $('diffRow').hidden = r; };
   $('optResume').onclick = () => pick(true); $('optNew').onclick = () => pick(false);
+  $('diffRow').hidden = true;
 }
 const useSave = () => (resume ? save : null);
 $('playSolo').onclick = () => { sfx.init(); startHost(false, useSave()); };
@@ -108,7 +116,7 @@ function startHost(multi, saved) {
   G.sim = new Sim(G.world, ev => {
     if (ev.to === undefined || ev.to === G.myId) handleEvent(ev);
     if (G.net) { if (ev.to === undefined) G.net.broadcast({ t: 'e', ev }); else if (ev.to !== G.myId) G.net.send(ev.to, { t: 'e', ev }); }
-  });
+  }, { diff: saved ? saved.sim.diff : diff });
   if (saved) {
     G.sim.load(saved.sim);
     for (const id of G.sim.goneList()) gfx.setGone(id, true);
@@ -303,7 +311,8 @@ function collide(p) {
   if (d > C.WORLD_R) { p.x *= C.WORLD_R / d; p.z *= C.WORLD_R / d; }
 }
 
-const CR_REACH = { skugga: [3.1, 1.0], troll: [3.9, 1.7], rae: [3.5, 1.25], vatte: [2.9, 0.8], rovare: [3.1, 1.0], bagskytt: [3.1, 1.0] };
+// hur långt spelarens slag når mot varje sort (förut längre – man kunde slå utan att fienden nådde fram)
+const CR_REACH = { skugga: [2.6, 1.0], troll: [3.4, 1.7], rae: [3.2, 1.25], vatte: [2.4, 0.8], rovare: [2.6, 1.0], bagskytt: [2.7, 1.0] };
 const LABEL = { treasure: ['Öppna skattkistan', '👑'], tree: ['Hugg', '🪓'], bush: ['Plocka bär', '🍓'], mush: ['Plocka svamp', '🍄'], scrap: ['Samla skrot', '⚙️'], chest: ['Öppna kistan', '🧰'] };
 function findTarget(my) {
   const p = G.me, fx = Math.sin(p.r), fz = Math.cos(p.r), S = G.S;
@@ -349,7 +358,7 @@ let lastHint = '', arrowEls = [];
 function hud(S, me) {
   if (!me) return;
   el.hpBar.style.width = me.hp + '%'; el.huBar.style.width = me.hu + '%';
-  el.dayLbl.textContent = S.finale && S.phase === 'night' ? '🔥 Sista natten' : (S.phase === 'night' ? '🌙 Natt ' : '☀️ Dag ') + S.day;
+  el.dayLbl.textContent = S.finale && S.phase === 'night' ? '🔥 Sista natten' : (S.phase === 'night' ? '🌙 Natt ' : '☀️ Dag ') + S.day + (S.fd ? ` · sista natten: natt ${S.fd}` : '');
   G.fireFix = G.fireFix || G.world.fixtures.find(f => f.type === 'campfire');
   G.fireFix.r = C.FIRE_R[S.fire.lvl - 1];
   // närmaste boss som slåss: namn och liv

@@ -1,5 +1,13 @@
 // ELDVAKT — spelets siffror samlade på ett ställe.
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
+
+// svårighet (värden väljer vid nytt spel). hp/dmg/count/hunger multiplicerar, heal multiplicerar läkningen,
+// finaleDay = tidigaste natten den sista natten kan komma, även om alla vårdkasar redan brinner.
+export const DIFF = {
+  normal:  { name: 'Normal',  hp: 1,    dmg: 1,    count: 1,    heal: 1,    hunger: 1,    finaleDay: 10 },
+  svar:    { name: 'Svår',    hp: 1.35, dmg: 1.3,  count: 1.35, heal: 0.6,  hunger: 1.2,  finaleDay: 12 },
+  mardrom: { name: 'Mardröm', hp: 1.75, dmg: 1.6,  count: 1.7,  heal: 0.35, hunger: 1.4,  finaleDay: 15 },
+};
 
 export const C = {
   WORLD_R: 112,          // skogens radie
@@ -13,8 +21,12 @@ export const C = {
   WOOD_FUEL: 7,          // bränsle per vedträ
   BURN_DAY: 0.2,         // bränsle per sekund
   BURN_NIGHT: 0.42,
-  FIRE_LEVELS: [0, 14, 36, 70, 120],   // ved totalt för nivå 1..5
-  BEACON_COST: [20, 30, 40, 50],       // ved för första, andra … vårdkasen
+  FIRE_LEVELS: [0, 25, 65, 130, 220],  // ved totalt för nivå 1..5
+  BEACON_COST: [30, 45, 60, 80],       // ved för första, andra … vårdkasen (kräver eldnivå 2, 3, 4, 5)
+  SOUL_FEED: 12,         // en eldsjäl räknas som så här mycket ved mot eldens nivå
+  HEAL_LIGHT: 1.4,       // liv per sekund i ljuset (förut 3)
+  HEAL_WAIT: 5,          // sekunder efter en träff innan man läker igen
+  EAT_HEAL: 6,
   BEACON_R: 9,
   BEACON_DIST: 72,
   HUNGER_RATE: 0.3,      // per sekund (100 → 0 på drygt fem minuter)
@@ -22,8 +34,8 @@ export const C = {
   FOOD_CAP: 8,
   WOOD_CAP: 10,
   WOOD_CAP_BAG: 20,
-  RESPAWN_S: 8,
-  RESPAWN_FUEL: 12,      // elden tappar så här mycket när den väcker någon
+  RESPAWN_S: 14,
+  RESPAWN_FUEL: 20,      // elden tappar så här mycket när den väcker någon (den som faller tappar sin ved och halva skrotet)
   TORCH_R: 4.2,
   REGROW_TREE: 240,
   REGROW_BUSH: 180,
@@ -45,12 +57,12 @@ export const C = {
 
 // vakter och bossar: liv, fart, räckvidd, skada, hur nära man får gå (aggro) och hur långt de följer (leash)
 export const GUARD = {
-  vatte:       { hp: 4,  sp: 4.3, reach: 1.5, dmg: 7,  cd: 1.1, aggro: 11, leash: 20, name: 'Vätte' },
-  troll:       { hp: 16, sp: 2.6, reach: 2.2, dmg: 20, cd: 1.8, aggro: 10, leash: 18, name: 'Troll' },
-  stentroll:   { hp: 90, sp: 2.8, reach: 2.8, dmg: 26, cd: 2.2, aggro: 15, leash: 26, name: 'Stentrollet', size: 1.75 },
-  vattekung:   { hp: 60, sp: 3.6, reach: 2.0, dmg: 18, cd: 1.4, aggro: 15, leash: 26, name: 'Vättekungen', size: 1.9 },
-  raemor:      { hp: 70, sp: 3.4, reach: 2.4, dmg: 24, cd: 1.6, aggro: 16, leash: 28, name: 'Råmodern', size: 1.45 },
-  skuggfurste: { hp: 70, sp: 3.2, reach: 2.4, dmg: 22, cd: 1.6, aggro: 15, leash: 26, name: 'Skuggfursten', size: 1.7 },
+  vatte:       { hp: 7,   sp: 4.4, reach: 1.5, dmg: 9,  cd: 1.0, aggro: 12, leash: 22, name: 'Vätte' },
+  troll:       { hp: 24,  sp: 2.7, reach: 2.2, dmg: 22, cd: 1.7, aggro: 11, leash: 20, name: 'Troll' },
+  stentroll:   { hp: 150, sp: 2.8, reach: 2.8, dmg: 28, cd: 2.1, aggro: 15, leash: 26, name: 'Stentrollet', size: 1.75 },
+  vattekung:   { hp: 100, sp: 3.6, reach: 2.0, dmg: 20, cd: 1.3, aggro: 15, leash: 26, name: 'Vättekungen', size: 1.9 },
+  raemor:      { hp: 120, sp: 3.5, reach: 2.4, dmg: 26, cd: 1.5, aggro: 16, leash: 28, name: 'Råmodern', size: 1.45 },
+  skuggfurste: { hp: 120, sp: 3.3, reach: 2.4, dmg: 24, cd: 1.5, aggro: 15, leash: 26, name: 'Skuggfursten', size: 1.7 },
 };
 export const ITEMS = {
   lantern: { name: 'Lyktan', icon: '🏮', desc: 'Lyser längre än facklan. Skuggor och Rået vågar inte nära.' },

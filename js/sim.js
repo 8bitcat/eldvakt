@@ -1,11 +1,14 @@
 // ELDVAKT — spelreglerna. Körs bara hos värden (den som spelar ensam är sin egen värd).
 // Värden äger elden, tiden, skogens saker och väsendena. Varje spelare äger sin egen position.
-import { C, CRAFTS, CR_TYPES, RAE, GUARD, ITEMS } from './config.js';
+import { C, CRAFTS, CR_TYPES, RAE, GUARD, ITEMS, DIFF } from './config.js';
 
 export class Sim {
-  constructor(world, emit) {
+  constructor(world, emit, opts = {}) {
     this.w = world;
     this.emit = emit;            // (händelse) → skickas till alla
+    this.setDiff(opts.diff);
+    this.finalePending = false;   // alla vårdkasar brinner men det är för tidigt för den sista natten
+    this.packA = {};              // flockarnas håll i natt
     this.t = 0; this.day = 1; this.phase = 'day'; this.pt = 0;
     this.fire = { fuel: C.FUEL_START, fed: 0, lvl: 1 };
     this.beacons = world.beacons.map(() => ({ w: 0, lit: false }));
@@ -22,6 +25,9 @@ export class Sim {
   }
 
   // vakterna vid vårdkasarna och skatterna, och de fyra bossarna (står kvar tills de fälls)
+  setDiff(k) { this.dk = DIFF[k] ? k : 'normal'; this.D = DIFF[this.dk]; }
+  // nattens styrka: dagen, plus att en stor eld syns långt och lockar mer (som i genren: ju större eld, desto farligare skog)
+  power() { return this.day + Math.max(0, this.fire.lvl - 2); }
   spawnGuards() {
     for (const ar of this.w.areas) for (const post of ar.posts) {
       if (post.beacon !== undefined && this.beacons[post.beacon].lit) continue;
@@ -30,7 +36,8 @@ export class Sim {
   }
   addGuard(type, x, z, o = {}) {
     const g = GUARD[type];
-    const c = { id: this.cid++, type, x, z, rot: Math.random() * 6.28, hp: g.hp, mhp: g.hp, cd: 1, stun: 0, flee: 0,
+    const hp = Math.round(g.hp * this.D.hp);
+    const c = { id: this.cid++, type, x, z, rot: Math.random() * 6.28, hp, mhp: hp, cd: 1, stun: 0, flee: 0,
       guard: 1, hx: x, hz: z, angry: 0, sk: 4 + Math.random() * 3, ...o };
     if (c.boss === undefined) delete c.boss;
     if (c.beacon === undefined) delete c.beacon;
@@ -54,12 +61,14 @@ export class Sim {
     for (const id in this.pl) { const p = this.pl[id]; if (p.k) players[p.k] = this.keep(p); }
     return { t: this.t, day: this.day, phase: this.phase, pt: this.pt, fire: { ...this.fire }, beacons: this.beacons.map(b => ({ ...b })),
       hp: Array.from(this.hp), gone: this.goneList(), regrow: this.regrow.map(r => ({ ...r })), players,
-      cr: this.cr.map(c => ({ ...c })), cid: this.cid, spawns: this.spawns.map(s => ({ ...s })), finale: this.finale, guards: 1 };
+      cr: this.cr.map(c => ({ ...c })), cid: this.cid, spawns: this.spawns.map(s => ({ ...s })), finale: this.finale, guards: 1,
+      diff: this.dk, finalePending: this.finalePending, packA: { ...this.packA } };
   }
   load(o) {
     Object.assign(this, { t: o.t, day: o.day, phase: o.phase, pt: o.pt, fire: o.fire, beacons: o.beacons, regrow: o.regrow,
       cr: o.cr, cid: o.cid, spawns: o.spawns, left: o.players || {} });
-    this.finale = !!o.finale;
+    this.setDiff(o.diff);
+    this.finale = !!o.finale; this.finalePending = !!o.finalePending; this.packA = o.packA || {};
     if (!o.guards) this.spawnGuards();          // sparat innan vakterna fanns
     o.hp.forEach((v, i) => { if (i < this.hp.length) this.hp[i] = v; });
     for (const i of o.gone) if (i < this.gone.length) this.gone[i] = 1;
@@ -84,7 +93,7 @@ export class Sim {
     const p = this.pl[id];
     if (!p || p.down || this.over) return;
     if (a.k === 'eat') {
-      if (p.food > 0 && p.hu < 96) { p.food--; p.hu = Math.min(100, p.hu + C.FOOD_VALUE); this.emit({ e: 'eat', pid: id }); }
+      if (p.food > 0 && (p.hu < 96 || p.hp < 100)) { p.food--; p.hu = Math.min(100, p.hu + C.FOOD_VALUE); p.hp = Math.min(100, p.hp + C.EAT_HEAL); this.emit({ e: 'eat', pid: id }); }
       return;
     }
     if (a.k === 'craft') {
@@ -107,12 +116,12 @@ export class Sim {
         const n = p.souls; p.souls = 0;
         this.fire.fuel = C.FUEL_MAX;
         this.say(undefined, `${p.n} gav elden ${n === 1 ? 'en eldsjäl' : n + ' eldsjälar'}! Elden flammar upp.`);
-        this.feed(n * 20, id, true);
+        this.feed(n * C.SOUL_FEED, id, true);
       }
     } else if (a.t === 'beacon') {
       const b = this.beacons[a.i], pos = this.w.beacons[a.i];
       if (!b || b.lit || dist(pos.x, pos.z) > 6 || p.wood <= 0) return;
-      const lvlNeed = this.litCount() + 1;
+      const lvlNeed = this.litCount() + 2;
       if (this.fire.lvl < lvlNeed) return this.say(id, `Lägerelden måste vara nivå ${lvlNeed} innan nästa vårdkase kan tändas.`);
       const need = this.beaconNeed(), n = Math.min(p.wood, need - b.w);
       p.wood -= n; b.w += n;
@@ -131,10 +140,13 @@ export class Sim {
       const c = this.cr.find(x => x.id === a.id);
       if (!c || dist(c.x, c.z) > (c.boss !== undefined ? 6 : 4.5)) return;
       const dmg = p.tools.sword ? 5 : p.tools.spear ? 3 : p.tools.axe2 ? 2 : 1;
-      c.hp -= dmg; c.stun = c.boss !== undefined ? 0.08 : 0.35; c.lastHit = id;
+      // Liten knuff och kort ryck: fienden hinner fram igen innan nästa slag (0,46 s), så den slår tillbaka.
+      // Förut (knuff 1,6 m + 0,35 s stopp) nådde den aldrig fram och kunde slås ihjäl utan risk.
+      const boss = c.boss !== undefined, heavy = boss || c.type === 'troll' || c.type === 'stentroll';
+      c.hp -= dmg; c.stun = heavy ? 0.04 : 0.12; c.lastHit = id;
       if (c.guard) c.angry = 1;
       if (c.type === 'rae') { c.st = RAE.FLEE; c.tt = 4; c.stun = 0.2; }   // ett slag driver bort det en stund
-      const d = dist(c.x, c.z) || 1, kb = c.boss !== undefined ? 0.1 : c.type === 'troll' ? 0.5 : c.type === 'rae' ? 0.4 : 1.6;
+      const d = dist(c.x, c.z) || 1, kb = boss ? 0.05 : heavy ? 0.12 : c.type === 'rae' ? 0.4 : 0.35;
       c.x += (c.x - p.x) / d * kb; c.z += (c.z - p.z) / d * kb;
       this.emit({ e: 'chit', id: c.id });
     } else if (a.t === 'obj') {
@@ -213,6 +225,7 @@ export class Sim {
       this.pt = 0;
       if (this.phase === 'day') {
         this.phase = 'night';
+        if (this.finalePending && this.day >= this.D.finaleDay) { this.finalePending = false; this.finale = true; this.emit({ e: 'finale' }); }
         this.planNight();
         this.emit({ e: 'phase', phase: 'night', day: this.day });
         this.say(undefined, this.finale ? 'Den sista natten. Håll elden vid liv till gryningen!' : `Natt ${this.day}. Håll dig i ljuset.`);
@@ -220,7 +233,10 @@ export class Sim {
         if (this.finale) { this.over = 'won'; this.emit({ e: 'over', won: true }); return; }
         this.phase = 'day'; this.day++;
         this.emit({ e: 'phase', phase: 'day', day: this.day });
-        this.say(undefined, `Gryning. Dag ${this.day}.`);
+        const fd = this.D.finaleDay;
+        this.say(undefined, this.finalePending
+          ? (this.day >= fd ? `Gryning. Dag ${this.day}. I natt kommer den sista natten.` : `Gryning. Dag ${this.day}. Den sista natten kommer natt ${fd}.`)
+          : `Gryning. Dag ${this.day}.`);
       }
     }
     const night = this.phase === 'night';
@@ -244,10 +260,12 @@ export class Sim {
         continue;
       }
       allDown = false;
-      p.hu = Math.max(0, p.hu - dt * C.HUNGER_RATE);
+      p.hu = Math.max(0, p.hu - dt * C.HUNGER_RATE * this.D.hunger);
+      // läker bara mätt, och inte strax efter en träff (man kan inte stå och läka mitt i striden)
+      const calm = p.hp < 100 && p.hu > 35 && this.t - (p.hurtT || -99) > C.HEAL_WAIT;
       if (p.hu <= 0) this.hurt(id, dt * 0.8, true);
-      else if (p.hp < 100 && p.hu > 15 && this.lightAt(L, p.x, p.z, 0)) p.hp = Math.min(100, p.hp + dt * 3);
-      else if (p.hp < 100 && p.hu > 15 && p.tools.amulet) p.hp = Math.min(100, p.hp + dt * 1.2);
+      else if (calm && this.lightAt(L, p.x, p.z, 0)) p.hp = Math.min(100, p.hp + dt * C.HEAL_LIGHT * this.D.heal);
+      else if (calm && p.tools.amulet) p.hp = Math.min(100, p.hp + dt * 0.6 * this.D.heal);
     }
     if (allDown && f.fuel <= 0) { this.over = 'lost'; this.emit({ e: 'over', won: false }); return; }
     while (this.regrow.length && this.regrow[0].at <= this.t) {
@@ -263,6 +281,12 @@ export class Sim {
   // alla fyra vårdkasar brinner: mörkret samlar sig för en sista, lång natt. Klarar ni den har ni vunnit.
   startFinale() {
     if (this.finale) return;
+    const fd = this.D.finaleDay;
+    if (this.day < fd) {                     // för tidigt: mörkret samlar sig, och nätterna blir värre under tiden
+      this.finalePending = true;
+      this.say(undefined, `Alla fyra vårdkasar brinner! Mörkret samlar sig. Den sista natten kommer natt ${fd} – håll ut till dess.`);
+      return;
+    }
     this.finale = true;
     this.emit({ e: 'finale' });
     if (this.phase === 'day') { this.pt = Math.max(this.pt, 0.86); this.say(undefined, 'Alla fyra vårdkasar brinner! Mörkret samlar sig för en sista natt – den kommer snart.'); }
@@ -276,7 +300,7 @@ export class Sim {
       let hit = false;
       for (const id in this.pl) {
         const p = this.pl[id];
-        if (!p.down && Math.hypot(p.x - a.x, p.z - a.z) < 0.65) { this.hurt(id, C.ARROW_DMG); hit = true; break; }
+        if (!p.down && Math.hypot(p.x - a.x, p.z - a.z) < 0.65) { this.hurt(id, a.dmg || C.ARROW_DMG); hit = true; break; }
       }
       if (hit || a.t > 1.3) this.arrows.splice(i, 1);
     }
@@ -288,28 +312,33 @@ export class Sim {
     if (!quiet && p.tools.mail) dmg *= 0.6;
     if (!quiet && p.tools.leather) dmg *= 0.8;
     p.hp -= dmg;
-    if (!quiet) this.emit({ e: 'hurt', pid: id });
+    if (!quiet) { this.emit({ e: 'hurt', pid: id }); p.hurtT = this.t; }
     if (p.hp <= 0) {
       p.hp = 0; p.down = true; p.downT = C.RESPAWN_S;
+      const lost = p.wood, ls = Math.ceil(p.scrap / 2);   // den som faller tappar veden och halva skrotet
+      p.wood = 0; p.scrap -= ls;
       this.emit({ e: 'down', pid: id });
       this.say(undefined, `${p.n} föll i mörkret.`);
+      if (lost || ls) this.say(id, `Du tappade ${[lost && lost + ' ved', ls && ls + ' skrot'].filter(Boolean).join(' och ')} när du föll.`);
     }
   }
 
   // ---------------------------------------------------------------- skogens väsen
   planNight() {
-    const n = this.day, players = Math.max(1, Object.keys(this.pl).length);
-    const skuggor = Math.min(26, 3 + n * 2 + (players - 1) * 2);
-    const troll = n >= 3 ? Math.min(4, Math.floor((n - 1) / 2)) : 0;
-    this.spawns = []; this.raeSaid = false;
-    for (let i = 0; i < skuggor; i++) this.spawns.push({ at: 0.04 + 0.6 * i / skuggor, type: 'skugga' });
+    const n = this.power(), K = this.D.count, players = Math.max(1, Object.keys(this.pl).length);
+    const skuggor = Math.min(34, Math.round((3 + n * 2 + (players - 1) * 2) * K));
+    const troll = this.day >= 3 ? Math.min(6, Math.round(Math.floor((n - 1) / 2) * K)) : 0;
+    this.spawns = []; this.raeSaid = false; this.packA = {};
+    // skuggorna jagar i flockar om tre–fyra från samma håll och omringar den de jagar
+    const packSize = n >= 4 ? 4 : 3, packs = Math.ceil(skuggor / packSize);
+    for (let i = 0; i < skuggor; i++) { const k = Math.floor(i / packSize); this.spawns.push({ at: 0.04 + 0.6 * k / packs + (i % packSize) * 0.006, type: 'skugga', pack: k }); }
     for (let i = 0; i < troll; i++) this.spawns.push({ at: 0.25 + 0.4 * i / troll, type: 'troll' });
     // Rået: första natten bara tittar det, sedan jagar det – två stycken från natt 5
     if (n === 1) this.spawns.push({ at: 0.22, type: 'rae', shy: true });
     else { this.spawns.push({ at: 0.06, type: 'rae' }); if (n >= 5) this.spawns.push({ at: 0.45, type: 'rae' }); }
     // rövarna: från natt 3, några först och sedan fler varje natt; från natt 6 har några pilbåge
-    let raiders = n >= 3 ? Math.min(16, 2 + (n - 3) * 2 + (players - 1)) : 0;
-    let archers = n >= 6 ? Math.min(raiders - 1, Math.round(raiders * Math.min(0.5, 0.2 + (n - 6) * 0.08))) : 0;
+    let raiders = this.day >= 3 ? Math.min(22, Math.round((2 + (n - 3) * 2 + (players - 1)) * K)) : 0;
+    let archers = this.day >= 6 ? Math.min(raiders - 1, Math.round(raiders * Math.min(0.5, 0.2 + (n - 6) * 0.08))) : 0;
     if (this.finale) {
       for (let i = 0; i < 12; i++) this.spawns.push({ at: 0.05 + i * 0.06, type: 'skugga' });
       for (let i = 0; i < 3; i++) this.spawns.push({ at: 0.15 + i * 0.25, type: 'troll' });
@@ -326,16 +355,20 @@ export class Sim {
     }
     this.spawns.sort((a, b) => a.at - b.at);
   }
-  spawn(type, L, shy) {
+  spawn(type, L, shy, s = {}) {
     const ids = Object.keys(this.pl).filter(id => !this.pl[id].down);
-    const tid = ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
+    const pk = s.pack !== undefined ? this.packA[s.pack] : null;     // flocken håller ihop: samma mål, samma håll
+    const tid = pk && this.pl[pk.tid] && !this.pl[pk.tid].down ? pk.tid : ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
     const t = tid ? this.pl[tid] : { x: 0, z: 0 };
-    const rae = type === 'rae';
+    const rae = type === 'rae', n = this.power(), H = this.D.hp;
     for (let k = 0; k < 16; k++) {
-      const a = Math.random() * 6.283, d = rae ? 52 + Math.random() * 12 : 30 + Math.random() * 14;
+      const a = (pk && k < 8 ? pk.a : Math.random() * 6.283) + (pk ? (Math.random() - 0.5) * 0.5 : 0), d = rae ? 52 + Math.random() * 12 : 30 + Math.random() * 14;
       const x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
       if (Math.hypot(x, z) > C.WORLD_R + 6 || this.lightAt(L, x, z, 6)) continue;
-      this.cr.push({ id: this.cid++, type, x, z, rot: 0, hp: type === 'troll' ? 12 + this.day : rae ? 30 + this.day * 3 : 3 + Math.floor(this.day / 4),
+      if (s.pack !== undefined && !pk) this.packA[s.pack] = { a, tid };
+      const hp = type === 'troll' ? Math.round((16 + n * 1.5) * H) : rae ? 30 + this.day * 3 : Math.round((3.5 + n * 0.55) * H);
+      this.cr.push({ id: this.cid++, type, x, z, rot: 0, hp,
+        fa: type === 'skugga' ? (Math.random() - 0.5) * 2.6 : 0,   // omringar: varje skugga går mot en egen sida av målet
         cd: 1, stun: 0, dir: Math.random() < 0.5 ? 1 : -1, dash: 2 + Math.random() * 3, dashing: 0, flee: 0,
         ...(rae ? { st: RAE.STALK, tt: 0, stareT: 0, tgt: tid, shy: !!shy } : {}) });
       if (rae && !this.raeSaid) { this.raeSaid = true; this.say(undefined, shy ? 'Hör du? Något går i skogen …' : 'Det knakar i skogen. Rået är på väg.'); }
@@ -347,7 +380,8 @@ export class Sim {
     const a = s.dir + (Math.random() - 0.5) * 0.35, d = 62 + Math.random() * 8;
     const archer = s.type === 'bagskytt';
     this.cr.push({ id: this.cid++, type: s.type, x: Math.cos(a) * d, z: Math.sin(a) * d, rot: 0, raider: 1,
-      hp: (archer ? 3 : 4) + Math.floor(this.day / 3), cd: 1 + Math.random(), stun: 0, flee: 0 });
+      hp: Math.round(((archer ? 4 : 6) + this.power() * 0.6) * this.D.hp), cd: 1 + Math.random(), stun: 0, flee: 0,
+      fa: archer ? 0 : (Math.random() - 0.5) * 2.2 });
     if (s.wave) {
       const dirs = ['öster', 'sydost', 'söder', 'sydväst', 'väster', 'nordväst', 'norr', 'nordost'];
       const k = Math.round((((a % 6.283) + 6.283) % 6.283) / (Math.PI / 4)) % 8;
@@ -372,6 +406,11 @@ export class Sim {
     if (best) {
       if (!c.angry && boss) this.emit({ e: 'boss', id: c.id, n: g.name });
       c.angry = 1;
+      if (boss && !c.rage && c.hp < c.mhp * 0.5) {   // halvvägs: bossen blir rasande, snabbare och slår oftare
+        c.rage = 1; this.emit({ e: 'growl', id: c.id });
+        this.say(undefined, `${g.name} blir rasande!`);
+      }
+      if (c.rage) sp *= 1.25;
       const dx = best.x - c.x, dz = best.z - c.z, d = bd || 1;
       c.rot = Math.atan2(dx, dz);
       c.sk -= dt;
@@ -393,10 +432,11 @@ export class Sim {
       if (c.dashing > 0) { c.dashing -= dt; sp *= 3; }
       if (d > g.reach * 0.8) { vx = dx / d; vz = dz / d; }
       if (d < g.reach && c.cd <= 0) {
-        c.cd = g.cd;
+        c.cd = g.cd * (c.rage ? 0.7 : 1);
         this.emit({ e: 'catk', id: c.id });
-        if (c.type === 'stentroll') { for (const [id, p] of pls) if (Math.hypot(p.x - c.x, p.z - c.z) < 3.6) this.hurt(id, g.dmg); }   // slår i marken
-        else this.hurt(bid, g.dmg);
+        const dmg = g.dmg * this.D.dmg * (c.rage ? 1.15 : 1);
+        if (c.type === 'stentroll') { for (const [id, p] of pls) if (Math.hypot(p.x - c.x, p.z - c.z) < 3.6) this.hurt(id, dmg); }   // slår i marken
+        else this.hurt(bid, dmg);
       }
     } else {
       c.angry = 0; c.dashing = 0;
@@ -433,12 +473,16 @@ export class Sim {
         if (d < 14 && c.cd <= 0) {                // skjuter, och siktar lite framför den som springer
           c.cd = 2.1 + Math.random() * 0.6;
           const lead = d / C.ARROW_SPEED, ax = best.x + (best.mv ? Math.sin(best.r) * 5.6 * lead * 0.6 : 0) - c.x, az = best.z + (best.mv ? Math.cos(best.r) * 5.6 * lead * 0.6 : 0) - c.z, al = Math.hypot(ax, az) || 1;
-          this.arrows.push({ id: this.aid++, x: c.x + ax / al * 0.8, z: c.z + az / al * 0.8, vx: ax / al * C.ARROW_SPEED, vz: az / al * C.ARROW_SPEED, t: 0 });
+          this.arrows.push({ id: this.aid++, x: c.x + ax / al * 0.8, z: c.z + az / al * 0.8, vx: ax / al * C.ARROW_SPEED, vz: az / al * C.ARROW_SPEED, t: 0,
+            dmg: C.ARROW_DMG * (1 + this.power() * 0.04) * this.D.dmg });
           this.emit({ e: 'shoot', id: c.id });
         }
       } else {
-        if (d > 1.2) { vx = dx / d; vz = dz / d; }
-        if (d < 1.7 && c.cd <= 0) { c.cd = 1.2; this.emit({ e: 'catk', id: c.id }); this.hurt(bid, 9); }
+        if (d > 3.5 && c.fa) {                    // går runt och kommer från sidan
+          const a = Math.atan2(c.x - tx, c.z - tz) + c.fa, gx = tx + Math.sin(a) * 2.6 - c.x, gz = tz + Math.cos(a) * 2.6 - c.z, gd = Math.hypot(gx, gz) || 1;
+          vx = gx / gd; vz = gz / gd;
+        } else if (d > 1.2) { vx = dx / d; vz = dz / d; }
+        if (d < 1.7 && c.cd <= 0) { c.cd = 1.2; this.emit({ e: 'catk', id: c.id }); this.hurt(bid, (9 + this.power() * 0.6) * this.D.dmg); }
       }
     } else if (d > fireR + 0.8) { vx = dx / d; vz = dz / d; }
     else if (this.fire.fuel > 0) {                  // vid elden: släcker den
@@ -497,7 +541,7 @@ export class Sim {
       else if ((t.tools.lantern && d < 8) || (t.tools.torch && d < C.TORCH_R + 1.5 && c.roll < 0.7)) { c.st = RAE.FLEE; c.tt = 4; this.emit({ e: 'rae', k: 'shy', id: c.id }); }   // facklan skrämmer bort det oftast
       else if (d < 1.8) {
         this.emit({ e: 'catk', id: c.id });
-        this.hurt(c.tgt, C.RAE_DMG);
+        this.hurt(c.tgt, C.RAE_DMG * this.D.dmg);
         c.st = RAE.FLEE; c.tt = 5;
       } else if (c.tt <= 0) { c.st = RAE.STARE; c.tt = 2; }
     } else if (c.st === RAE.FLEE) {
@@ -518,7 +562,7 @@ export class Sim {
     if (night) while (this.spawns.length && this.spawns[0].at <= this.pt) {
       const s = this.spawns.shift();
       if (s.type === 'rovare' || s.type === 'bagskytt') this.spawnRaider(s);
-      else this.spawn(s.type, L, s.shy);
+      else this.spawn(s.type, L, s.shy, s);
     }
     const pls = Object.entries(this.pl).filter(([, p]) => !p.down);
     for (const c of this.cr) {
@@ -547,7 +591,10 @@ export class Sim {
         c.hp -= dt * (troll ? 1.5 : 3); c.flee = 1;
       } else if (best) {
         const dx = best.x - c.x, dz = best.z - c.z, d = bd || 1;
-        if (d > 1.15) { vx = dx / d * sp; vz = dz / d * sp; }
+        if (d > 3.5 && c.fa) {                   // omringar: siktar på en punkt vid sidan av målet
+          const a = Math.atan2(c.x - best.x, c.z - best.z) + c.fa, gx = best.x + Math.sin(a) * 2.6 - c.x, gz = best.z + Math.cos(a) * 2.6 - c.z, gd = Math.hypot(gx, gz) || 1;
+          vx = gx / gd * sp; vz = gz / gd * sp;
+        } else if (d > 1.15) { vx = dx / d * sp; vz = dz / d * sp; }
         // facklan: skuggorna tvekar och gör bara utfall då och då
         let block = this.lightAt(L, c.x + vx * 0.4, c.z + vz * 0.4, 0.5);
         if (!block && !troll && (best.tools.torch || best.tools.lantern) && d < (best.tools.lantern ? 7 : C.TORCH_R)) {
@@ -562,7 +609,7 @@ export class Sim {
         } else if (d < 1.7 && c.cd <= 0) {
           c.cd = troll ? 1.8 : 1.25;
           this.emit({ e: 'catk', id: c.id });
-          this.hurt(bid, troll ? 24 : 10);
+          this.hurt(bid, ((troll ? 24 : 10) + this.power() * (troll ? 1 : 0.6)) * this.D.dmg);
         }
         c.rot = Math.atan2(dx, dz);
       }
@@ -610,7 +657,7 @@ export class Sim {
       pl, cr: this.cr.filter(c => !c.guard || c.angry || Object.values(this.pl).some(p => Math.abs(p.x - c.x) < 70 && Math.abs(p.z - c.z) < 70))
         .map(c => [c.id, CR_TYPES.indexOf(c.type), r1(c.x), r1(c.z), r1(c.rot), c.flee, c.st || 0, c.boss !== undefined ? Math.round(c.hp / c.mhp * 100) / 100 : 0]),
       ar: this.arrows.map(a => [a.id, r1(a.x), r1(a.z), r1(Math.atan2(a.vx, a.vz))]),
-      finale: this.finale, over: this.over,
+      finale: this.finale, over: this.over, fd: this.finalePending ? this.D.finaleDay : 0,
     };
   }
   goneList() { const l = []; for (let i = 0; i < this.gone.length; i++) if (this.gone[i]) l.push(i); return l; }
