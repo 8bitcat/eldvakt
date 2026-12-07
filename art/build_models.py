@@ -298,6 +298,81 @@ def campfire():
     return model("campfire", b.obj("campfire"))
 
 
+def stone_ring(b, n, rad, smin, smax, col="#84888f", z0=0.0):
+    r = b.rnd
+    for i in range(n):
+        ang = i * TAU / n + r.uniform(-.06, .06)
+        s = r.uniform(smin, smax)
+        b.add("ico", col, scale=(s, s * 0.85, s * 0.7), loc=(math.cos(ang) * rad, math.sin(ang) * rad, z0 + s * 0.4), jitter=0.04, vary=0.14, rot=(0, 0, ang))
+
+
+def teepee(b, n, rad, h, z0=0.0, thick=0.09):
+    r = b.rnd
+    for i in range(n):
+        ang = i * TAU / n + 0.3
+        log_on(b, (math.cos(ang) * rad, math.sin(ang) * rad, z0 + 0.05), (math.cos(ang) * -0.1, math.sin(ang) * -0.1, z0 + h), thick,
+               mix("#5c3b24", "#2c1f18", r.uniform(0, 0.6)))
+    for i in range(n + 2):
+        ang = r.uniform(0, TAU)
+        d = r.uniform(0.05, rad * 0.7)
+        b.add("ico", "#ff7a1a", scale=0.08, loc=(math.cos(ang) * d, math.sin(ang) * d, z0 + 0.08), vary=0.2)
+
+
+def standing_stone(b, ang, rad, h, rune="#a8322a"):
+    x, y = math.cos(ang) * rad, math.sin(ang) * rad
+    b.add("box", "#7d8188", scale=(0.55, 0.32, h), loc=(x, y, h / 2 - 0.05), rot=(0.04, 0.03, ang + math.pi / 2), taper=0.7, jitter=0.04, vary=0.1)
+    # runor på insidan (mot elden)
+    ix, iy = math.cos(ang) * (rad - 0.17), math.sin(ang) * (rad - 0.17)
+    for k, (dz, sz) in enumerate(((h * 0.35, h * 0.4), (h * 0.62, 0.05), (h * 0.22, 0.05))):
+        b.add("box", rune, scale=(0.05 if k == 0 else 0.3, 0.03, sz), loc=(ix, iy, dz + (0 if k == 0 else 0)), rot=(0, 0, ang + math.pi / 2), vary=0.03)
+
+
+def campfire_lvl(lvl):
+    """Lägerelden växer: 2 större ring, 3 upphöjd härd med gryta, 4 resta stenar, 5 stort bål med glödande runor."""
+    b = B(31 + lvl * 7)
+    if lvl == 2:
+        stone_ring(b, 13, 1.3, 0.24, 0.34)
+        b.add("cyl", "#2b211d", seg=12, r1=1.1, depth=0.05, vary=0.1)
+        teepee(b, 8, 0.9, 1.0)
+        for i, y in enumerate((-0.2, 0.05, 0.3)):  # ved i reserv
+            log_on(b, (1.75, y - 0.35, 0.1), (1.75, y + 0.35, 0.1 + (i == 1) * 0.0), 0.09, "#6a4428")
+    elif lvl == 3:
+        b.add("cyl", "#7a7e85", seg=10, r1=1.45, r2=1.3, depth=0.28, jitter=0.03, vary=0.1, top="#8f939a")  # härd
+        stone_ring(b, 14, 1.42, 0.2, 0.28, z0=0.2)
+        b.add("cyl", "#2b211d", seg=12, r1=1.15, depth=0.3, vary=0.1)
+        teepee(b, 9, 0.95, 1.25, z0=0.28)
+        for i in range(3):  # trefot med gryta
+            ang = i * TAU / 3 + 0.9
+            log_on(b, (math.cos(ang) * 1.25, math.sin(ang) * 1.25, 0.28), (0, 0, 1.9), 0.035, "#3a3d43")
+        b.add("cyl", "#2f3237", seg=8, r1=0.26, r2=0.32, depth=0.3, loc=(0, 0, 1.25), vary=0.05)
+        b.add("cyl", "#3a3d43", seg=4, r1=0.012, depth=0.35, loc=(0, 0, 1.55), vary=0)
+    elif lvl == 4:
+        b.add("cyl", "#7a7e85", seg=12, r1=1.75, r2=1.6, depth=0.32, jitter=0.03, vary=0.1, top="#8f939a")
+        stone_ring(b, 16, 1.72, 0.22, 0.3, z0=0.24)
+        b.add("cyl", "#2b211d", seg=12, r1=1.35, depth=0.34, vary=0.1)
+        teepee(b, 10, 1.15, 1.6, z0=0.32, thick=0.1)
+        for i in range(4):
+            standing_stone(b, i * TAU / 4 + TAU / 8, 2.6, 1.7)
+    else:
+        b.add("cyl", "#6f737a", seg=14, r1=2.2, r2=2.05, depth=0.25, jitter=0.03, vary=0.1)
+        b.add("cyl", "#7a7e85", seg=12, r1=1.8, r2=1.65, depth=0.5, jitter=0.03, vary=0.1, top="#8f939a")
+        stone_ring(b, 18, 1.78, 0.22, 0.3, z0=0.42)
+        b.add("cyl", "#2b211d", seg=12, r1=1.4, depth=0.52, vary=0.1)
+        # timrat bål: stockar i kors, våning på våning
+        for k in range(6):
+            z = 0.62 + k * 0.2
+            w = 0.95 - k * 0.09
+            for s in (-1, 1):
+                if k % 2 == 0:
+                    log_on(b, (-w - 0.1, s * w, z), (w + 0.1, s * w, z), 0.1, mix("#5c3b24", "#3a2a1c", k / 6))
+                else:
+                    log_on(b, (s * w, -w - 0.1, z), (s * w, w + 0.1, z), 0.1, mix("#5c3b24", "#3a2a1c", k / 6))
+        teepee(b, 8, 0.7, 1.4, z0=0.5)
+        for i in range(6):
+            standing_stone(b, i * TAU / 6 + 0.2, 3.0, 2.3, rune="#ffab3c")
+    return model("campfire%d" % lvl, b.obj("campfire%d" % lvl))
+
+
 def logpile():
     b = B(41)
     for (y, z, n) in [(0, 0.11, 4), (0, 0.3, 3), (0, 0.49, 2)]:
@@ -333,6 +408,59 @@ def chest():
         b.add("cyl", "#3a3d43", seg=8, r1=0.315, depth=0.07, loc=(x - 0.035, 0, 0.42), rot=(0, math.pi / 2, 0), scale=(0.62, 1, 1), vary=0.04)
     b.add("box", "#d9b13b", scale=(0.12, 0.05, 0.16), loc=(0, -0.31, 0.4), vary=0.03)
     return model("chest", b.obj("chest"))
+
+
+def treasure():
+    """Skattkista: större, med guldbeslag och mynt."""
+    b = B(62)
+    gold = "#e2b23a"
+    b.add("box", "#5e2f1c", scale=(1.3, 0.8, 0.55), loc=(0, 0, 0.28), vary=0.08)
+    b.add("cyl", "#6e3a22", seg=8, r1=0.4, depth=1.3, loc=(-0.65, 0, 0.55), rot=(0, math.pi / 2, 0), scale=(0.62, 1, 1), vary=0.08)
+    for x in (-0.6, -0.2, 0.2, 0.6):
+        b.add("box", gold, scale=(0.07, 0.83, 0.57), loc=(x, 0, 0.285), vary=0.05)
+        b.add("cyl", gold, seg=8, r1=0.415, depth=0.07, loc=(x - 0.035, 0, 0.55), rot=(0, math.pi / 2, 0), scale=(0.62, 1, 1), vary=0.05)
+    b.add("box", gold, scale=(0.18, 0.06, 0.22), loc=(0, -0.42, 0.55), vary=0.03)
+    for i in range(9):  # mynt runt kistan
+        ang = i * 0.9
+        b.add("cyl", gold, seg=6, r1=0.07, depth=0.02, loc=(math.cos(ang) * (0.8 + i * 0.03), math.sin(ang) * 0.55 - 0.2, 0.01), vary=0.08)
+    return model("treasure", b.obj("treasure"))
+
+
+def barrow():
+    """Gravhög med stenport – här står skattkistorna."""
+    b = B(63)
+    b.add("ico", "#4f7a3e", scale=(3.0, 2.6, 1.5), loc=(0, 0.9, -0.1), sub=2, jitter=0.08, vary=0.1, top="#5f8a48")
+    for x in (-0.75, 0.75):
+        b.add("box", "#7d8188", scale=(0.45, 0.4, 1.7), loc=(x, -1.55, 0.8), jitter=0.03, vary=0.1)
+    b.add("box", "#868a90", scale=(2.1, 0.5, 0.35), loc=(0, -1.55, 1.75), jitter=0.03, vary=0.1)
+    b.add("box", "#0e0b0a", scale=(1.05, 0.2, 1.5), loc=(0, -1.42, 0.75), vary=0)
+    for i in range(7):
+        ang = math.pi * 1.15 + i * 0.12
+        b.add("ico", "#84888f", scale=0.25, loc=(math.cos(ang) * 3.0, math.sin(ang) * 2.5 + 0.9, 0.12), jitter=0.04, vary=0.12)
+    return model("barrow", b.obj("barrow"))
+
+
+def lair():
+    """Bossens plats: ring av mörka stenar, ben och ett dött träd."""
+    b = B(64)
+    r = b.rnd
+    for i in range(9):
+        ang = i * TAU / 9 + r.uniform(-0.1, 0.1)
+        h = r.uniform(0.9, 1.8)
+        b.add("box", "#4c4a50", scale=(0.5, 0.4, h), loc=(math.cos(ang) * 5.0, math.sin(ang) * 5.0, h / 2 - 0.05), rot=(r.uniform(-.12, .12), 0, ang), taper=0.6, jitter=0.05, vary=0.1)
+    b.add("cyl", "#2a2622", seg=12, r1=4.3, depth=0.03, vary=0.12)
+    for i in range(14):  # ben
+        ang, d = r.uniform(0, TAU), r.uniform(1.2, 4.0)
+        b.add("cyl", "#e2dccb", seg=4, r1=0.05, depth=r.uniform(0.4, 0.8), loc=(math.cos(ang) * d, math.sin(ang) * d, 0.05), rot=(math.pi / 2, 0, r.uniform(0, TAU)), vary=0.06)
+    for i in range(3):  # skallar
+        ang, d = r.uniform(0, TAU), r.uniform(1.5, 3.5)
+        b.add("ico", "#e9e3d2", scale=(0.18, 0.22, 0.16), loc=(math.cos(ang) * d, math.sin(ang) * d, 0.12), vary=0.05)
+    # dött träd i mitten
+    b.add("cone", "#3a3029", seg=6, r1=0.35, r2=0.12, depth=3.2, jitter=0.04, vary=0.1)
+    for k in range(4):
+        ang = k * 1.7
+        log_on(b, (0, 0, 1.6 + k * 0.35), (math.cos(ang) * 1.1, math.sin(ang) * 1.1, 2.4 + k * 0.4), 0.06, "#3a3029")
+    return model("lair", b.obj("lair"))
 
 
 def beacon():
@@ -606,6 +734,105 @@ def rae():
     return model("rae", parts)
 
 
+def vatte():
+    """Vätte: liten, grågrön, långa öron, barkrustning och mosshätta. Vaktar vårdkasar och skatter."""
+    skin, bark, moss = "#7c8a62", "#4a3a2c", "#3d5a34"
+    parts = []
+    b = B(601)
+    b.add("box", bark, scale=(0.42, 0.3, 0.45), loc=(0, 0, 0.22), taper=0.8, jitter=0.02, vary=0.1)
+    b.add("box", "#5d4a36", scale=(0.46, 0.33, 0.08), loc=(0, 0, 0.05), vary=0.06)  # bälte
+    b.add("ico", moss, scale=(0.26, 0.2, 0.08), loc=(0, 0.02, 0.46), jitter=0.03, vary=0.12)
+    parts.append(b.obj("torso", (0, 0, 0.5)))
+    b = B(602)
+    b.add("ico", skin, scale=(0.26, 0.24, 0.24), loc=(0, 0, 0.18), jitter=0.02, vary=0.06)
+    b.add("cone", mix(skin, "#000000", 0.1), seg=5, r1=0.07, r2=0.02, depth=0.2, loc=(0, -0.2, 0.15), rot=(math.pi / 2 + 0.3, 0, 0), vary=0.05)  # näsa
+    for x in (-1, 1):
+        b.add("cone", skin, seg=3, r1=0.08, r2=0.0, depth=0.34, loc=(x * 0.22, 0.02, 0.22), rot=(0, x * 1.25, 0), vary=0.06)  # öron
+    b.add("cone", moss, seg=6, r1=0.27, r2=0.02, depth=0.4, loc=(0, 0.03, 0.3), rot=(0.25, 0, 0), jitter=0.02, vary=0.12)  # mosshätta
+    b.add("box", "#1d1412", scale=(0.12, 0.03, 0.025), loc=(0, -0.22, 0.06), vary=0)
+    head = b.obj("head", (0, -0.02, 0.98))
+    parts.append(head)
+    b = B(603)
+    for x in (-0.08, 0.08):
+        b.add("ico", "#e6f06a", scale=(0.04, 0.025, 0.035), loc=(x, -0.215, 0.21), vary=0)
+    eyes = b.obj("eyes", (0, 0, 0))
+    eyes.parent = head
+    for side, x in (("L", 0.27), ("R", -0.27)):
+        b = B(604)
+        b.add("cone", skin, seg=5, r1=0.07, r2=0.05, depth=0.38, loc=(0, 0, 0), rot=(math.pi, 0, 0), vary=0.06)
+        b.add("ico", skin, scale=0.065, loc=(0, 0, -0.4), vary=0.05)
+        if side == "R":  # spjut
+            b.add("cyl", "#6a4428", seg=5, r1=0.022, depth=1.5, loc=(0, -0.05, -0.85), vary=0.05)
+            b.add("cone", "#9aa0a8", seg=4, r1=0.05, r2=0.0, depth=0.2, loc=(0, -0.05, 0.65), vary=0.05)
+        parts.append(b.obj("arm" + side, (x, 0, 0.88)))
+    for side, x in (("L", 0.11), ("R", -0.11)):
+        b = B(605)
+        b.add("cone", bark, seg=5, r1=0.08, r2=0.07, depth=0.42, loc=(0, 0, 0), rot=(math.pi, 0, 0), vary=0.06)
+        b.add("box", skin, scale=(0.12, 0.2, 0.07), loc=(0, -0.05, -0.45), vary=0.05)
+        parts.append(b.obj("leg" + side, (x, 0, 0.47)))
+    return model("vatte", parts)
+
+
+def rovare():
+    """Rövare: människa i mörk kåpa med luva och tyg för ansiktet. Samma leder som spelaren."""
+    cloak, cloak2, skin, cloth, boot = "#3b3530", "#4d443a", "#d2a07c", "#2a2420", "#221b16"
+    parts = []
+    b = B(701)
+    b.add("box", cloak, scale=(0.56, 0.34, 0.62), loc=(0, 0, 0.32), taper=0.86, vary=0.07)
+    b.add("box", cloak2, scale=(0.62, 0.4, 0.4), loc=(0, 0.03, 0.02), taper=1.15, vary=0.07)  # kåpans nederdel
+    b.add("box", "#5d4a36", scale=(0.58, 0.36, 0.07), loc=(0, 0, 0.12), vary=0.05)
+    b.add("box", "#6b4a2e", scale=(0.16, 0.12, 0.5), loc=(0.14, 0.2, 0.4), rot=(0, 0.5, 0), vary=0.06)  # koger
+    for k in range(3):
+        b.add("cyl", "#c9b38a", seg=4, r1=0.012, depth=0.16, loc=(0.2 + k * 0.03, 0.2, 0.66 + k * 0.02), rot=(0, 0.5, 0), vary=0.03)
+    parts.append(b.obj("torso", (0, 0, 0.82)))
+    b = B(702)
+    b.add("box", skin, scale=(0.34, 0.32, 0.32), loc=(0, 0, 0.19), taper=0.94, vary=0.03)
+    b.add("box", cloth, scale=(0.36, 0.34, 0.14), loc=(0, -0.005, 0.08), vary=0.04)  # tyg för ansiktet
+    b.add("box", cloak, scale=(0.42, 0.42, 0.42), loc=(0, 0.03, 0.27), taper=0.55, vary=0.05)  # luva
+    b.add("box", "#0e0b0a", scale=(0.3, 0.05, 0.12), loc=(0, -0.2, 0.22), vary=0)
+    head = b.obj("head", (0, 0, 1.47))
+    parts.append(head)
+    b = B(703)
+    for x in (-0.08, 0.08):
+        b.add("box", "#f2ead6", scale=(0.05, 0.02, 0.03), loc=(x, -0.215, 0.2), vary=0)
+    eyes = b.obj("eyes", (0, 0, 0))
+    eyes.parent = head
+    for side, x in (("L", 0.335), ("R", -0.335)):
+        b = B(704)
+        b.add("box", cloak, scale=(0.15, 0.17, 0.44), loc=(0, 0, -0.2))
+        b.add("box", skin, scale=(0.12, 0.13, 0.12), loc=(0, 0, -0.48), vary=0.03)
+        arm = b.obj("arm" + side, (x, 0, 1.4))
+        parts.append(arm)
+        empty("hand" + side, (0, -0.02, -0.52), arm)
+    for side, x in (("L", 0.14), ("R", -0.14)):
+        b = B(705)
+        b.add("box", "#3a3530", scale=(0.21, 0.23, 0.6), loc=(0, 0, -0.33), vary=0.05)
+        b.add("box", boot, scale=(0.23, 0.34, 0.2), loc=(0, -0.05, -0.72), vary=0.04)
+        parts.append(b.obj("leg" + side, (x, 0, 0.84)))
+    return model("rovare", parts)
+
+
+def club():
+    b = B(711)
+    b.add("cyl", "#5c3b24", seg=6, r1=0.04, r2=0.09, depth=0.85, loc=(0, 0, -0.1), vary=0.08)
+    for k in range(4):
+        b.add("cone", "#9aa0a8", seg=3, r1=0.035, r2=0.0, depth=0.1, loc=(0, 0, 0.55 + k * 0.05), rot=(math.pi / 2, 0, k * 1.6), vary=0.04)
+    return model("club", b.obj("club"))
+
+
+def bow():
+    b = B(712)
+    pts = []
+    for k in range(7):  # bågen som en kedja av korta stavar
+        t0, t1 = (k / 7 - 0.5) * 2.0, ((k + 1) / 7 - 0.5) * 2.0
+        p0 = (0, -0.28 * (1 - t0 * t0), t0 * 0.62)
+        p1 = (0, -0.28 * (1 - t1 * t1), t1 * 0.62)
+        log_on(b, p0, p1, 0.025, "#7a5230")
+    b.add("cyl", "#e8e0c8", seg=3, r1=0.006, depth=1.24, loc=(0, 0, -0.62), vary=0)
+    b.add("box", "#3a2a1c", scale=(0.06, 0.07, 0.14), loc=(0, -0.28, 0), vary=0.04)
+    return model("bow", b.obj("bow"))
+
+
 # ---------------------------------------------------------------- kör
 
 def main():
@@ -641,6 +868,15 @@ def main():
     skugga()
     troll()
     rae()
+    for lvl in range(2, 6):
+        campfire_lvl(lvl)
+    treasure()
+    barrow()
+    lair()
+    vatte()
+    rovare()
+    club()
+    bow()
 
     def tree(o):
         return [o] + [c for ch in o.children for c in tree(ch)]

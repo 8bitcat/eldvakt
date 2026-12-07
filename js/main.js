@@ -1,5 +1,5 @@
 // ELDVAKT — huvudprogrammet: meny, spelslinga, det spelaren gör, mätare på skärmen.
-import { C, CRAFTS, COLORS, VERSION } from './config.js';
+import { C, CRAFTS, COLORS, VERSION, GUARD, ITEMS, CR_TYPES } from './config.js';
 import { makeWorld } from './world.js';
 import { Sim } from './sim.js';
 import { Net, makeCode } from './net.js';
@@ -200,7 +200,14 @@ function handleEvent(ev) {
     case 'gone': { const o = G.world.objs[ev.id]; gfx.setGone(ev.id, true); if (o.kind === 'tree' && near(o, 30)) sfx.fall(); break; }
     case 'back': gfx.setGone(ev.id, false); break;
     case 'feed': sfx.feed(); break;
-    case 'lvl': sfx.lvl(); break;
+    case 'lvl': sfx.lvl(); gfx.fireBurst(); break;
+    case 'treasure': sfx.beacon(); if (mine) { renderCraft(); } break;
+    case 'boss': toast(`⚠️ ${ev.n} har sett dig!`); sfx.roar(); break;
+    case 'raid': sfx.horn(); break;
+    case 'shoot': gfx.creatureAttack(ev.id); sfx.twang(); break;
+    case 'growl': sfx.roar(); break;
+    case 'cpuff': gfx.puff(ev.x, ev.z, true); sfx.poof(); break;
+    case 'finale': sfx.horn(); sfx.night(); break;
     case 'beacon': if (ev.lit) { gfx.setBeacon(ev.i, true); sfx.beacon(); } break;
     case 'phase': document.body.classList.toggle('night', ev.phase === 'night'); ev.phase === 'night' ? sfx.night() : sfx.day(); break;
     case 'hurt': if (mine) { sfx.hurt(); const v = $('vignette'); v.classList.add('hurt'); setTimeout(() => v.classList.remove('hurt'), 120); } break;
@@ -210,7 +217,7 @@ function handleEvent(ev) {
     case 'craft': if (mine) { sfx.build(); renderCraft(); } break;
     case 'catk': gfx.creatureAttack(ev.id); sfx.growl(); break;
     case 'chit': gfx.creatureHit(ev.id); sfx.hit(); break;
-    case 'cdie': gfx.puff(ev.x, ev.z); sfx.poof(); break;
+    case 'cdie': gfx.puff(ev.x, ev.z, ev.big); sfx.poof(); if (ev.big) sfx.lvl(); break;
     case 'rae': {
       const c = G.S.cr.find(x => x[0] === ev.id);
       if (!c) break;
@@ -261,7 +268,8 @@ function control(dt, my) {
   const sp = Math.hypot(a.x, a.z);
   me.mv = sp > 0.05 ? 1 : 0;
   if (me.mv) {
-    me.x += a.x * C.PLAYER_SPEED * dt; me.z += a.z * C.PLAYER_SPEED * dt;
+    const sp = C.PLAYER_SPEED * (my.tools && my.tools.boots ? 1.2 : 1);
+    me.x += a.x * sp * dt; me.z += a.z * sp * dt;
     me.r = Math.atan2(a.x, a.z);
     collide(me);
   }
@@ -295,7 +303,8 @@ function collide(p) {
   if (d > C.WORLD_R) { p.x *= C.WORLD_R / d; p.z *= C.WORLD_R / d; }
 }
 
-const LABEL = { tree: ['Hugg', '🪓'], bush: ['Plocka bär', '🍓'], mush: ['Plocka svamp', '🍄'], scrap: ['Samla skrot', '⚙️'], chest: ['Öppna kistan', '🧰'] };
+const CR_REACH = { skugga: [3.1, 1.0], troll: [3.9, 1.7], rae: [3.5, 1.25], vatte: [2.9, 0.8], rovare: [3.1, 1.0], bagskytt: [3.1, 1.0] };
+const LABEL = { treasure: ['Öppna skattkistan', '👑'], tree: ['Hugg', '🪓'], bush: ['Plocka bär', '🍓'], mush: ['Plocka svamp', '🍄'], scrap: ['Samla skrot', '⚙️'], chest: ['Öppna kistan', '🧰'] };
 function findTarget(my) {
   const p = G.me, fx = Math.sin(p.r), fz = Math.cos(p.r), S = G.S;
   let best = null, bs = 1e9;
@@ -306,15 +315,21 @@ function findTarget(my) {
     const s = d - dot * 0.9 + bias;
     if (s < bs) { bs = s; best = mk(); best.x = x; best.z = z; }
   };
-  for (const [id, type, x, z] of S.cr) consider(x, z, [3.1, 3.9, 3.5][type], -4, () => ({ t: 'cre', id, act: true, swing: true, label: 'Slå!', icon: '⚔️', mr: [1.0, 1.7, 1.25][type] }));
+  for (const [id, type, x, z] of S.cr) {
+    const [reach, mr] = CR_REACH[CR_TYPES[type]] || [5.5, 2.4];
+    consider(x, z, reach, -4, () => ({ t: 'cre', id, act: true, swing: true, label: 'Slå!', icon: '⚔️', mr }));
+  }
   G.world.near(p.x, p.z, o => {
     if (o.gone || o.kind === 'rock') return;
     const [label, icon] = LABEL[o.kind];
     consider(o.x, o.z, o.r + 2.0, 0, () => ({ t: 'obj', id: o.id, act: true, swing: o.kind === 'tree' || o.kind === 'scrap', label, icon, mr: Math.max(0.75, o.r + 0.45) }));
   });
-  consider(0, 0, 3.9, my.wood ? -2 : 0.5, () => my.wood
-    ? { t: 'fire', act: true, label: `Lägg ${my.wood} ved på elden`, icon: '🔥', mr: 1.5 }
-    : { t: 'fire', act: false, label: S.fire.fuel > 0 ? 'Elden brinner. Hämta mer ved innan den falnar.' : 'Elden är släckt! Hämta ved.', icon: '🔥', mr: 1.5 });
+  const fr = C.FIRE_R[S.fire.lvl - 1];
+  consider(0, 0, 2.7 + fr, my.wood || my.souls ? -2 : 0.5, () => my.souls
+    ? { t: 'fire', act: true, label: `Ge elden ${my.souls === 1 ? 'eldsjälen' : my.souls + ' eldsjälar'}${my.wood ? ` och ${my.wood} ved` : ''}`, icon: '✨', mr: fr + 0.3 }
+    : my.wood
+    ? { t: 'fire', act: true, label: `Lägg ${my.wood} ved på elden`, icon: '🔥', mr: fr + 0.3 }
+    : { t: 'fire', act: false, label: S.fire.fuel > 0 ? 'Elden brinner. Hämta mer ved innan den falnar.' : 'Elden är släckt! Hämta ved.', icon: '🔥', mr: fr + 0.3 });
   for (const f of G.world.fixtures) {
     if (f.type === 'workbench') consider(f.x, f.z, 2.9, -0.5, () => ({ t: 'bench', act: true, label: 'Bygg vid arbetsbänken', icon: '🔨', mr: 1.35 }));
     if (f.type === 'beacon' && !S.beacons[f.beacon].lit) {
@@ -329,12 +344,20 @@ function findTarget(my) {
 
 // ------------------------------------------------------------------ mätare och meddelanden
 const el = {};
-for (const id of ['hpBar', 'huBar', 'dayLbl', 'clockBar', 'fireLvl', 'fuelBar', 'fireNext', 'wood', 'food', 'scrap', 'lit', 'hint', 'btnUse', 'btnEat', 'fire', 'arrows', 'downMsg', 'vignette', 'room', 'dread']) el[id] = $(id);
+for (const id of ['hpBar', 'huBar', 'dayLbl', 'clockBar', 'fireLvl', 'fuelBar', 'fireNext', 'wood', 'food', 'scrap', 'lit', 'hint', 'btnUse', 'btnEat', 'fire', 'arrows', 'downMsg', 'vignette', 'room', 'dread', 'boss', 'bossName', 'bossBar', 'souls']) el[id] = $(id);
 let lastHint = '', arrowEls = [];
 function hud(S, me) {
   if (!me) return;
   el.hpBar.style.width = me.hp + '%'; el.huBar.style.width = me.hu + '%';
-  el.dayLbl.textContent = (S.phase === 'night' ? '🌙 Natt ' : '☀️ Dag ') + S.day;
+  el.dayLbl.textContent = S.finale && S.phase === 'night' ? '🔥 Sista natten' : (S.phase === 'night' ? '🌙 Natt ' : '☀️ Dag ') + S.day;
+  G.fireFix = G.fireFix || G.world.fixtures.find(f => f.type === 'campfire');
+  G.fireFix.r = C.FIRE_R[S.fire.lvl - 1];
+  // närmaste boss som slåss: namn och liv
+  let boss = null, bd = 28;
+  for (const c of S.cr) if (c[7]) { const d = Math.hypot(c[2] - me.x, c[3] - me.z); if (d < bd) { bd = d; boss = c; } }
+  el.boss.hidden = !boss;
+  if (boss) { el.bossName.textContent = GUARD[CR_TYPES[boss[1]]].name; el.bossBar.style.width = Math.max(0, boss[7] * 100) + '%'; }
+  el.souls.hidden = !me.souls; el.souls.textContent = `✨ ${me.souls}`;
   el.clockBar.style.width = (100 - S.pt * 100) + '%';
   el.fireLvl.textContent = 'Nivå ' + S.fire.lvl;
   el.fuelBar.style.width = S.fire.fuel + '%';
@@ -364,6 +387,9 @@ function hud(S, me) {
   const dF = Math.hypot(me.x, me.z);
   if (dF > 16) pts.push({ x: 0, z: 0, d: dF, icon: '🔥', cls: '' });
   G.world.beacons.forEach((b, i) => { if (!S.beacons[i].lit) { const d = Math.hypot(b.x - me.x, b.z - me.z); if (d > 14) pts.push({ x: b.x, z: b.z, d, icon: '🗼', cls: ' b' }); } });
+  let rv = null;                                  // rövare på väg: pil mot den närmaste
+  for (const c of S.cr) if (c[1] === 4 || c[1] === 5) { const d = Math.hypot(c[2] - me.x, c[3] - me.z); if (!rv || d < rv.d) rv = { x: c[2], z: c[3], d }; }
+  if (rv && rv.d > 14) pts.push({ ...rv, icon: '⚔️', cls: ' r' });
   while (arrowEls.length < pts.length) { const a = document.createElement('div'); el.arrows.appendChild(a); arrowEls.push(a); }
   const rx = innerWidth * 0.36, ry = Math.max(60, innerHeight / 2 - 120);
   arrowEls.forEach((a, i) => {
@@ -429,6 +455,14 @@ function renderCraft() {
       b.onclick = () => { send({ k: 'craft', id: c.id }); setTimeout(renderCraft, 250); };
       d.appendChild(b);
     }
+    box.appendChild(d);
+  }
+  // skatter: syns när man hittat dem, annars en ledtråd
+  for (const [id, it] of Object.entries(ITEMS)) {
+    const have = me.tools[id], d = document.createElement('div');
+    d.className = 'craft' + (have ? ' have' : '');
+    d.innerHTML = have ? `<div class="ic">${it.icon}</div><div class="tx">${it.name}<small>${it.desc}</small><div class="cost">Hittad i en skattkista</div></div>`
+      : `<div class="ic">❔</div><div class="tx">Okänd skatt<small>Ligger i en skattkista vid en gravhög ute i skogen. Vättar vaktar den.</small></div>`;
     box.appendChild(d);
   }
 }

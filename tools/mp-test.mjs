@@ -44,6 +44,10 @@ await host.screenshot({ path: out + 'm3-vard-natt-troll.png' });
 await guest.evaluate(() => { const { G } = window.__eldvakt; G.me.x = 4; G.me.z = 3; });
 await guest.waitForTimeout(1500);
 await guest.screenshot({ path: out + 'm4-gast-natt.png' });
-const g = await guest.evaluate(() => { const { G } = window.__eldvakt; return { phase: G.S.phase, cr: G.S.cr.length, players: Object.keys(G.S.pl).length, wood: G.S.pl[G.myId].wood }; });
+// rövare med pilbåge mot gästen: syns de och pilarna hos gästen?
+await host.evaluate(() => { const { G } = window.__eldvakt, s = G.sim; s.spawnRaider({ type: 'bagskytt', dir: 0.3, wave: true }); const c = s.cr[s.cr.length - 1]; c.x = 14; c.z = 6; s.spawnRaider({ type: 'rovare', dir: 0.3 }); });
+await guest.evaluate(() => { window.__arr = new Set(); setInterval(() => { for (const a of window.__eldvakt.G.S.ar || []) window.__arr.add(a[0]); }, 50); });
+await guest.waitForTimeout(6000);
+const g = await guest.evaluate(() => { const { G, gfx } = window.__eldvakt; return { phase: G.S.phase, cr: G.S.cr.length, types: [...new Set(G.S.cr.map(c => c[1]))], arrowsSeen: window.__arr.size, guestHp: G.S.pl[G.myId].hp, players: Object.keys(G.S.pl).length, wood: G.S.pl[G.myId].wood }; });
 console.log(JSON.stringify({ code, moved: [gp0.x.toFixed(1), gp1.x.toFixed(1)], seenByHost, guest: g, errs }, null, 1));
 await b.close();

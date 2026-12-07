@@ -9,7 +9,7 @@ function run(label, pos, day, secs, torch) {
   const p = sim.addPlayer('a', 'Test', '#f00');
   if (torch) p.tools.torch = 1;
   sim.day = day; sim.phase = 'night'; sim.pt = 0; sim.planNight();
-  sim.spawns = sim.spawns.filter(s => s.type === 'rae');
+  sim.spawns = sim.spawns.filter(s => s.type === 'rae'); sim.cr = [];
   const log = []; let last = null, minD = 1e9;
   for (let i = 0; i < secs * 20; i++) {
     sim.setPos('a', { x: pos[0], z: pos[1], r: 0, mv: 0, sw: 0, tool: 'axe' });

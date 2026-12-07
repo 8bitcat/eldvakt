@@ -138,6 +138,9 @@ export const sfx = {
     noise(0.9, 2200, 0.35 * v, 'bandpass', 0, o, 0.05);
   },
   raeShy(pan, d) { if (!ctx) return; moan(place(pan, d, 75), 0.3 * loudness(d, 75), 1.35); },
+  horn() { tone(98, 1.6, 'sawtooth', 0.14, 6); tone(147, 1.4, 'sawtooth', 0.08, 4, 0.05); noise(1.2, 400, 0.08, 'lowpass', 0, master, 0.3); },
+  twang() { tone(420, 0.12, 'triangle', 0.14, -260); noise(0.08, 3500, 0.12, 'highpass'); },
+  roar() { tone(55, 0.9, 'sawtooth', 0.22, -18); noise(0.8, 300, 0.3, 'lowpass', 0, master, 0.1); },
   ambience(fireVol, nightVol) {
     if (!ctx) return;
     fireGain.gain.setTargetAtTime(fireVol * (0.75 + Math.random() * 0.5), ctx.currentTime, 0.08);

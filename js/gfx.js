@@ -1,11 +1,15 @@
 // ELDVAKT — allt som syns: skogen, lägret, figurerna, ljuset.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { C, CR_TYPES, RAE } from './config.js';
+import { C, CR_TYPES, RAE, GUARD } from './config.js';
 
 const MODELS = ['pine_a', 'pine_b', 'pine_c', 'birch', 'stump', 'rock_a', 'rock_b', 'bush', 'bush_berries', 'mushroom', 'grass', 'fern',
   'flower_w', 'flower_b', 'flower_y', 'campfire', 'logpile', 'scrap', 'chest', 'beacon', 'runestone', 'tent', 'workbench',
-  'axe', 'axe2', 'torch', 'spear', 'player', 'skugga', 'troll', 'rae'];
+  'axe', 'axe2', 'torch', 'spear', 'player', 'skugga', 'troll', 'rae',
+  'campfire2', 'campfire3', 'campfire4', 'campfire5', 'treasure', 'barrow', 'lair', 'vatte', 'rovare', 'club', 'bow'];
+// bossarna är större utgåvor av vanliga väsen; rövarna delar modell men har olika vapen
+const BASE = { stentroll: 'troll', vattekung: 'vatte', raemor: 'rae', skuggfurste: 'skugga', bagskytt: 'rovare' };
+const FLAME_Y = [0, 0.15, 0.2, 0.42, 0.46, 0.85];
 const NO_SHADOW = new Set(['grass', 'fern', 'flower_w', 'flower_b', 'flower_y', 'mushroom']);
 const BEACON_FLAME_Y = 4.25;
 
@@ -128,6 +132,15 @@ export class Gfx {
     // lägret och vårdkasarna
     this.beaconFx = [];
     for (const f of world.fixtures) {
+      if (f.type === 'campfire') {
+        this.fireModels = [null];
+        for (let lvl = 1; lvl <= 5; lvl++) {
+          const m = this.models[lvl === 1 ? 'campfire' : 'campfire' + lvl].clone(true);
+          m.traverse(o => { if (o.isMesh) { o.material = this.mat; o.castShadow = true; o.receiveShadow = true; } });
+          m.visible = lvl === 1; S.add(m); this.fireModels.push(m);
+        }
+        continue;
+      }
       const m = this.models[f.type].clone(true);
       m.traverse(o => { if (o.isMesh) { o.material = this.mat; o.castShadow = true; o.receiveShadow = true; } });
       m.position.set(f.x, 0, f.z); m.rotation.y = f.rot;
@@ -254,8 +267,9 @@ export class Gfx {
   swing(id) { const ch = this.players[id]; if (ch) ch.swingT = 0; }
   creatureAttack(id) { const c = this.creatures[id]; if (c) c.atkT = 0; }
   creatureHit(id) { const c = this.creatures[id]; if (c) c.hitT = 0.18; }
-  puff(x, z, big) {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(big ? 1.4 : 0.8, 0), new THREE.MeshBasicMaterial({ color: '#2a2536', transparent: true, opacity: 0.8 }));
+  fireBurst() { for (let i = 0; i < 6; i++) { const a = i * 1.05; this.puff(Math.cos(a) * 1.6, Math.sin(a) * 1.6, true, '#ff9a3c'); } }
+  puff(x, z, big, color = '#2a2536') {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(big ? 1.4 : 0.8, 0), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 }));
     m.position.set(x, big ? 1.6 : 1.1, z); this.scene.add(m); this.puffs.push({ m, t: 0 });
   }
 
@@ -269,9 +283,9 @@ export class Gfx {
     ch.root.position.y = Math.abs(Math.cos(ch.ph)) * 0.06 * ch.mv;
     P.torso.rotation.z = s * 0.04; P.head.rotation.y = s * 0.06;
     const tools = p.tools || {};
-    const tool = p.tool === 'spear' && tools.spear ? 'spear' : tools.axe2 ? 'axe2' : 'axe';
+    const tool = p.tool === 'spear' && (tools.spear || tools.sword) ? 'spear' : tools.axe2 ? 'axe2' : 'axe';
     for (const t of ['axe', 'axe2', 'spear']) ch.tools[t].visible = t === tool;
-    const torchOn = !!tools.torch && night;
+    const torchOn = !!(tools.torch || tools.lantern) && night;
     ch.tools.torch.visible = torchOn;
     if (torchOn) { P.armL.rotation.x = -1.25 + s * 0.08; this.animFlame(ch.torchFlame, 1); }
     if (ch.swingT >= 0) {
@@ -318,11 +332,13 @@ export class Gfx {
         if (e.userData.halo) { e.material.opacity = Math.min(1, glow) * 0.32; e.scale.setScalar(1.6 + glow * 1.4); }
         else { e.material.opacity = Math.min(1, glow); e.scale.setScalar(0.32 + glow * 0.22); }
       }
-      c.ring.visible = st === RAE.STARE || st === RAE.RUN;
+      c.ring.visible = st === RAE.STARE || st === RAE.RUN || c.type !== 'rae';
     } else {
-      const s = Math.sin(t * 4.2);
-      P.legL.rotation.x = s * 0.45; P.legR.rotation.x = -s * 0.45;
-      P.armL.rotation.x = -s * 0.3 - a * 2.3; P.armR.rotation.x = s * 0.3 - a * 2.3;
+      const fast = c.kind === 'troll' ? 4.2 : 7.5;
+      const s = Math.sin(t * fast) * (c.wkT === undefined ? 1 : 0.15 + 0.85 * c.wkT);
+      P.legL.rotation.x = s * 0.5; P.legR.rotation.x = -s * 0.5;
+      if (c.type === 'bagskytt') { P.armL.rotation.x = -1.45 + a * 0.15; P.armR.rotation.x = -1.3 + a * 0.6; }   // håller bågen framför sig
+      else { P.armL.rotation.x = -s * 0.3 - a * 2.3; P.armR.rotation.x = s * 0.3 - a * 2.3; }
       c.root.position.y = Math.abs(s) * 0.07; c.root.rotation.z = s * 0.03;
       P.head.rotation.y = Math.sin(t * 0.9) * 0.2;
     }
@@ -351,7 +367,9 @@ export class Gfx {
     const fr = S.fire.r, fk = S.fire.fuel > 0 ? 0.55 + 0.45 * Math.min(1, S.fire.fuel / 60) : 0;
     const flick = 0.9 + 0.1 * Math.sin(this.time * 17) + 0.06 * Math.sin(this.time * 31.7);
     this.flame.visible = fk > 0;
-    this.flame.userData.size = 0.9 + S.fire.lvl * 0.18;
+    this.flame.userData.size = 0.75 + S.fire.lvl * 0.33;
+    this.flame.position.y = FLAME_Y[S.fire.lvl];
+    if (this.fireModels) this.fireModels.forEach((m, i) => { if (m) m.visible = i === S.fire.lvl; });
     this.animFlame(this.flame, fk);
     this.fireLight.intensity = fk * flick * lerp(10, 62, k) * (0.7 + S.fire.lvl * 0.12);
     this.fireLight.distance = fr * 2.1 + 8;
@@ -381,15 +399,31 @@ export class Gfx {
       let c = this.creatures[id];
       const kind = CR_TYPES[type] || 'skugga';
       if (!c) {
-        c = this.creatures[id] = this.makeChar(kind);
-        c.x = x; c.z = z; c.rot = rot; c.grow = kind === 'troll' ? 1.15 : 1; c.g.scale.setScalar(kind === 'rae' ? 1 : 0.01);
+        c = this.creatures[id] = this.makeChar(BASE[kind] || kind);
+        c.type = kind;
+        c.x = x; c.z = z; c.rot = rot; c.grow = GUARD[kind] && GUARD[kind].size || (kind === 'troll' ? 1.15 : 1); c.g.scale.setScalar(kind === 'rae' ? 1 : 0.01);
         if (!this.dangerMat) {
           this.dangerMat = new THREE.MeshBasicMaterial({ color: '#ff3b2f', transparent: true, opacity: 0.4, depthWrite: false, fog: false });
           this.dangerGeo = new THREE.RingGeometry(0.7, 1, 24).rotateX(-Math.PI / 2);
         }
         const ring = new THREE.Mesh(this.dangerGeo, this.dangerMat);
-        ring.position.y = 0.3; ring.scale.setScalar(kind === 'troll' ? 1.7 : kind === 'rae' ? 1.25 : 1.0); c.g.add(ring); c.ring = ring;
-        if (kind === 'rae') {             // två röda glöd som syns genom dimman
+        const base = BASE[kind] || kind;
+        ring.position.y = 0.3; ring.scale.setScalar((base === 'troll' ? 1.7 : base === 'rae' ? 1.25 : 1.0) * (GUARD[kind] && GUARD[kind].size || 1)); c.g.add(ring); c.ring = ring;
+        if (base === 'rovare') {          // klubba eller pilbåge
+          const w = this.models[kind === 'bagskytt' ? 'bow' : 'club'].clone(true);
+          w.traverse(o => { if (o.isMesh) { o.material = this.mat; o.castShadow = true; } });
+          w.rotation.x = Math.PI / 2;
+          (kind === 'bagskytt' ? c.parts.handL : c.parts.handR).add(w);
+        }
+        if (GUARD[kind] && GUARD[kind].size) {   // bossens namn
+          const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
+          const x = cv.getContext('2d');
+          x.font = 'bold 40px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+          x.lineWidth = 7; x.strokeStyle = 'rgba(0,0,0,.8)'; x.strokeText(GUARD[kind].name, 256, 34); x.fillStyle = '#ffcf6a'; x.fillText(GUARD[kind].name, 256, 34);
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, fog: false }));
+          const sz = GUARD[kind].size; sp.scale.set(4.4 / sz, 0.55 / sz, 1); sp.position.y = { troll: 3.7, rae: 3.3, vatte: 1.6, skugga: 2.4 }[base] + 0.6 / sz; c.g.add(sp);
+        }
+        if (c.kind === 'rae') {           // två röda glöd som syns genom dimman
           c.glow = [-0.075, 0.075, 0].map(ex => {
             const sp = new THREE.Sprite(this.glowMat().clone());
             sp.position.set(ex, 0.17, 0.27); sp.renderOrder = 5; c.parts.head.add(sp);
@@ -401,11 +435,23 @@ export class Gfx {
       }
       c.st = st;
       const f = Math.min(1, dt * 10);
+      c.wkT = lerp(c.wkT || 0, Math.hypot(x - c.x, z - c.z) > 0.08 ? 1 : 0, Math.min(1, dt * 6));   // går den eller står den?
       c.x = lerp(c.x, x, f); c.z = lerp(c.z, z, f); c.rot = angLerp(c.rot, rot, f);
       c.g.position.set(c.x, 0, c.z); c.g.rotation.y = c.rot;
       this.animCreature(c, dt);
     }
     for (const id in this.creatures) if (!seen.has(+id)) { this.scene.remove(this.creatures[id].g); delete this.creatures[id]; }
+
+    // pilar
+    if (!this.arrows) { this.arrows = {}; this.arrowGeo = new THREE.CylinderGeometry(0.025, 0.025, 1.0, 4).rotateX(Math.PI / 2); this.arrowMat = new THREE.MeshBasicMaterial({ color: '#e8dcc0' }); }
+    const aseen = new Set();
+    for (const [id, x, z, r] of S.ar || []) {
+      aseen.add(id);
+      let m = this.arrows[id];
+      if (!m) { m = this.arrows[id] = new THREE.Mesh(this.arrowGeo, this.arrowMat); m.position.set(x, 1.25, z); this.scene.add(m); }
+      m.position.x = lerp(m.position.x, x, Math.min(1, dt * 20)); m.position.z = lerp(m.position.z, z, Math.min(1, dt * 20)); m.rotation.y = r;
+    }
+    for (const id in this.arrows) if (!aseen.has(+id)) { this.scene.remove(this.arrows[id]); delete this.arrows[id]; }
 
     // skakande träd, rökpuffar
     for (let i = this.shakes.length - 1; i >= 0; i--) {
@@ -456,8 +502,9 @@ export class Gfx {
       this.sun.position.set(this.camT.x + 22, 42, this.camT.z + 16);
       this.sun.target.position.set(this.camT.x, 0, this.camT.z);
       const ch = this.players[myId];
-      const torch = me.tools && me.tools.torch && k > 0.5 && !me.down;
-      this.torchLight.intensity = torch ? 26 * flick : 0;
+      const torch = me.tools && (me.tools.torch || me.tools.lantern) && k > 0.5 && !me.down;
+      this.torchLight.intensity = torch ? (me.tools.lantern ? 48 : 26) * flick : 0;
+      this.torchLight.distance = me.tools && me.tools.lantern ? 22 : 14;
       if (ch) this.torchLight.position.set(ch.x + Math.sin(ch.rot) * 0.5, 2.0, ch.z + Math.cos(ch.rot) * 0.5);
     }
     this.r.render(this.scene, this.cam);

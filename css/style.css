@@ -116,3 +116,9 @@ input { width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 10px; b
   .btn.big { padding: 8px; margin: 3px 0; font-size: 16px; }
   #toasts { top: 74px; } body.touch #hint { top: 118px; }
 }
+
+#boss { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(420px, 60vw); text-align: center; color: #ffcf6a; font-weight: 800; text-shadow: 0 1px 3px #000; }
+#boss .bar { height: 10px; margin-top: 4px; border-radius: 6px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.25); overflow: hidden; }
+#boss .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #b8241c, #ff5a3c); transition: width .2s; }
+#souls { position: absolute; right: 14px; top: 92px; padding: 4px 10px; border-radius: 10px; background: rgba(40,20,60,.7); color: #ffe9a8; font-weight: 800; }
+.arrow.r { filter: drop-shadow(0 0 6px rgba(255,60,40,.9)); }
