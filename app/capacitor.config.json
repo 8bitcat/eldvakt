@@ -1,6 +1,6 @@
 {
   "appId": "io.eightbitcat.eldvakt",
-  "appName": "Eldvakt",
+  "appName": "Last Fire",
   "webDir": "www",
   "backgroundColor": "#0b1016",
   "ios": {
@@ -8,5 +8,10 @@
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": []
+    }
   }
 }
