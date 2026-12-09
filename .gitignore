@@ -5,3 +5,5 @@ node_modules/
 *.blend1
 app/www/
 app/node_modules/
+.wrangler*/
+.dev.vars

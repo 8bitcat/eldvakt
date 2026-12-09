@@ -1,0 +1,20 @@
+# Last Fire – vänservern (vänner, närvaro, inbjudningar, notiser). Driftsätt: bash tools/server-deploy.sh [--secrets]
+# Hemlighet: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J, samma som Earn Your Time och Pixelcity).
+name = "lastfire"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+routes = [{ pattern = "lastfire.8bitcat.io", custom_domain = true }]
+
+[vars]
+TEAM_ID = "GYTVJ3CTBJ"
+TOPIC = "io.eightbitcat.eldvakt"
+APNS_KEY_ID = "LSUKCX663J"
+
+[[durable_objects.bindings]]
+name = "NAV"
+class_name = "Nav"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Nav"]
