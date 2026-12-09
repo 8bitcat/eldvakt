@@ -100,9 +100,11 @@ export class Nav {
   }
   rad(q, ...v) { return this.sql.exec(q, ...v).toArray()[0] || null; }
   rader(q, ...v) { return this.sql.exec(q, ...v).toArray(); }
-  // räknare per nyckel och tidsfönster: true när gränsen är nådd
+  // räknare per nyckel och tidsfönster: true när gränsen är nådd. IP-adressen sparas bara som en del av en hash.
   sparr(k, max, ms) {
-    const nu = Date.now(), r = this.rad('SELECT n, t FROM sparr WHERE k = ?', k);
+    const nu = Date.now();
+    this.sql.exec('DELETE FROM sparr WHERE t < ?', nu - 86400000);   // inget sparas längre än ett dygn
+    const r = this.rad('SELECT n, t FROM sparr WHERE k = ?', k);
     if (r && nu - r.t < ms) { if (r.n >= max) return true; this.sql.exec('UPDATE sparr SET n = n + 1 WHERE k = ?', k); return false; }
     this.sql.exec('INSERT OR REPLACE INTO sparr (k, n, t) VALUES (?, 1, ?)', k, nu);
     return false;
@@ -121,7 +123,7 @@ export class Nav {
     const d = await req.json().catch(() => ({}));
     const nu = Date.now(), lang = SPRAK.includes(d.lang) ? d.lang : 'en';
     if (p === '/ny') {
-      if (this.sparr('ny:' + (req.headers.get('x-ip') || '?'), 30, 3600000)) return svar({ ok: false, fel: 'för många' }, 429);
+      if (this.sparr('ny:' + (await sha('ip:' + (req.headers.get('x-ip') || '?'))).slice(0, 16), 30, 3600000)) return svar({ ok: false, fel: 'för många' }, 429);
       for (let i = 0; i < 5; i++) {
         const vid = slump(8), hemlig = hex(crypto.getRandomValues(new Uint8Array(16)));
         if (this.rad('SELECT 1 AS x FROM spelare WHERE vid = ?', vid)) continue;
