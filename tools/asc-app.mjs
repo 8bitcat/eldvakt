@@ -183,7 +183,7 @@ async function info() {
   }
   try {
     await call('PATCH', `/v1/ageRatingDeclarations/${ald.data.id}`, { data: { type: 'ageRatingDeclarations', id: ald.data.id, attributes: ny } });
-    console.log(`✓ åldersgräns: ${Object.keys(ny).length} fält satta (tecknat våld och vapen ofta, resten inget)`);
+    console.log(`✓ åldersgräns: ${Object.keys(ny).length} fält satta (tecknat våld ofta, skräck och vapen lite, resten inget)`);
   } catch (e) { console.log('✗ åldersgränsen gick inte att sätta:', e.message.slice(0, 400)); process.exitCode = 1; }
 }
 

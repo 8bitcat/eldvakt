@@ -90,3 +90,4 @@ Nights 1–15 are free. "Full Game" (non-consumable, $1.99) unlocks nights 16–
 No regulated industry, no gambling, no user-generated content shown to others except the player name (max 12 characters) and no chat.
 
 Contact: hello@8bitcat.io
+```
