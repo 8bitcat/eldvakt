@@ -34,23 +34,25 @@ sim.fire.fed = 20;   // nästan nivå 2: eldsjälen (12) ska ta den över
 const lvl0 = sim.fire.lvl; at(1, 1); sim.action('a', { k: 'use', t: 'fire' });
 ok('eldsjälen får elden att växa', sim.fire.lvl > lvl0, `nivå ${lvl0} → ${sim.fire.lvl}, bränsle ${Math.round(sim.fire.fuel)}`);
 
-// 4. rövare natt 3 och 7 (pilbågar)
-for (const night of [3, 7]) {
+// 4. rövare: inga natt 3, de kommer natt 4 (Carl 2026-12-09), pilbågar natt 7
+for (const night of [3, 4, 7]) {
   sim.day = night; sim.phase = 'night'; sim.pt = 0; sim.planNight(); sim.spawns = sim.spawns.filter(s => s.type === 'rovare' || s.type === 'bagskytt');
   const n = sim.spawns.length, archers = sim.spawns.filter(s => s.type === 'bagskytt').length;
   const arrows0 = ev.shoot || 0, fuel0 = sim.fire.fuel; let minHp = 100;
   sim.cr = sim.cr.filter(c => c.guard);
   run(60, () => { at(30, 30); minHp = Math.min(minHp, p.hp); });
-  ok(`natt ${night}: ${n} rövare varav ${archers} bågskyttar`, night === 3 ? n >= 2 && archers === 0 : archers > 0, `skott ${(ev.shoot || 0) - arrows0}, elden ${Math.round(fuel0)} → ${Math.round(sim.fire.fuel)}, lägsta liv ${Math.round(minHp)}`);
+  ok(`natt ${night}: ${n} rövare varav ${archers} bågskyttar`, night === 3 ? n === 0 : night === 4 ? n >= 2 && archers === 0 : archers > 0, `skott ${(ev.shoot || 0) - arrows0}, elden ${Math.round(fuel0)} → ${Math.round(sim.fire.fuel)}, lägsta liv ${Math.round(minHp)}`);
 }
 
 // 5. sista natten
 sim.phase = 'day'; sim.pt = 0.5; sim.day = 8; sim.cr = sim.cr.filter(c => c.guard); sim.fire.fuel = 100;
 for (let i = 0; i < 4; i++) { const pos = w.beacons[i]; at(pos.x + 2, pos.z); sim.fire.lvl = 5; p.wood = 90; sim.action('a', { k: 'use', t: 'beacon', i }); }
-ok('alla fyra vårdkasar dag 8 → sista natten väntar till natt 10', !sim.finale && sim.finalePending, msgs[msgs.length - 1]);
+ok('alla fyra vårdkasar dag 8 → sista natten väntar till natt 99', !sim.finale && sim.finalePending && /natt 99/.test(msgs[msgs.length - 1]), msgs[msgs.length - 1]);
+// hela spelet köpt: hoppa fram till dag 98 och se natt 99 bli den sista
+sim.full = true; sim.day = 98; sim.phase = 'day'; sim.pt = 0.5;
 let fin = 0;
 run(1200, () => { at(1, 1); sim.fire.fuel = 100; if (sim.finale && !fin) fin = sim.day; });
-ok('sista natten kommer natt 10', fin === 10, `kom natt ${fin}`);
+ok('sista natten kommer natt 99', fin === 99, `kom natt ${fin}`);
 let won = false;
 run(400, () => { at(1, 1); sim.fire.fuel = 100; if (sim.over === 'won') won = true; });
 ok('klarar man sista natten vinner man', won, `över: ${sim.over}, dag ${sim.day}`);

@@ -1,12 +1,22 @@
-// ELDVAKT — spelreglerna. Körs bara hos värden (den som spelar ensam är sin egen värd).
+// Spelreglerna. Körs bara hos värden (den som spelar ensam är sin egen värd).
 // Värden äger elden, tiden, skogens saker och väsendena. Varje spelare äger sin egen position.
-import { C, CRAFTS, CR_TYPES, RAE, GUARD, ITEMS, DIFF } from './config.js';
+// Text till spelarna skickas som ett par (svenska, engelska) med värden: varje spelare visar den på sitt eget språk
+// (js/sprak.js). Ett värde som själv är ett par { sv, en } översätts också hos mottagaren. text = svenskan ifylld
+// (för testerna och felsökning).
+import { C, CRAFTS, CR_TYPES, RAE, GUARD, ITEMS, DIFF, EARN, SHOP } from './config.js';
+import { tt } from './sprak.js';
+
+const fyllSv = (s, v) => !v ? s : s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? (v[k] && typeof v[k] === 'object' ? v[k].sv : String(v[k])) : m));
+const DIRS = [tt('öster', 'the east'), tt('sydost', 'the south-east'), tt('söder', 'the south'), tt('sydväst', 'the south-west'), tt('väster', 'the west'),
+  tt('nordväst', 'the north-west'), tt('norr', 'the north'), tt('nordost', 'the north-east')];
 
 export class Sim {
   constructor(world, emit, opts = {}) {
     this.w = world;
     this.emit = emit;            // (händelse) → skickas till alla
     this.setDiff(opts.diff);
+    this.full = !!opts.full;      // hela spelet köpt (värdens köp gäller rummet): annars stannar det efter natt 15
+    this.paywall = false;         // gryningen efter natt 15 utan köpet: allt står still tills värden köper
     this.finalePending = false;   // alla vårdkasar brinner men det är för tidigt för den sista natten
     this.packA = {};              // flockarnas håll i natt
     this.t = 0; this.day = 1; this.phase = 'day'; this.pt = 0;
@@ -26,8 +36,14 @@ export class Sim {
 
   // vakterna vid vårdkasarna och skatterna, och de fyra bossarna (står kvar tills de fälls)
   setDiff(k) { this.dk = DIFF[k] ? k : 'normal'; this.D = DIFF[this.dk]; }
-  // nattens styrka: dagen, plus att en stor eld syns långt och lockar mer (som i genren: ju större eld, desto farligare skog)
-  power() { return this.day + Math.max(0, this.fire.lvl - 2); }
+  // nattens styrka: dagen, plus att en stor eld syns långt och lockar mer (som i genren: ju större eld, desto farligare skog).
+  // Efter natt 15 växer den långsammare (logaritmiskt), så att natt 99 går att klara: natt 30 ≈ 25, natt 50 ≈ 30, natt 99 ≈ 37.
+  power() {
+    const n = this.day + Math.max(0, this.fire.lvl - 2), s = C.POWER_SOFT;
+    return n <= s ? n : s + 8 * Math.log(1 + (n - s) / 6);
+  }
+  // hela spelet köpt medan spelet står vid betalrutan (eller innan): fortsätt
+  unlock() { this.full = true; if (this.paywall) { this.paywall = false; this.emit({ e: 'paywall', on: false }); } }
   spawnGuards() {
     for (const ar of this.w.areas) for (const post of ar.posts) {
       if (post.beacon !== undefined && this.beacons[post.beacon].lit) continue;
@@ -46,14 +62,29 @@ export class Sim {
   }
 
   // ---------------------------------------------------------------- spelare
-  addPlayer(id, name, color, key) {
+  // kit = startsakerna spelaren köpt för silver i butiken (SHOP-id). De ges bara till en ny spelare, inte till en som
+  // kommer tillbaka (sparfil, tappad kontakt): då emit 'kit' med det som användes, så att spelaren bockar av det.
+  addPlayer(id, name, color, key, kit) {
     const n = Object.keys(this.pl).length, a = n * 1.1 + 0.6;
     this.pl[id] = { k: key, n: name, c: color, x: Math.cos(a) * 3.2, z: Math.sin(a) * 3.2, r: 0, mv: 0, sw: 0, tool: 'axe',
       hp: 100, hu: 100, wood: 0, food: 1, scrap: 0, cap: C.WOOD_CAP, tools: {}, down: false, downT: 0, souls: 0 };
     const p = this.pl[id], s = key && this.left[key];
     if (s) { delete this.left[key]; Object.assign(p, { hp: s.hp, hu: s.hu, wood: s.wood, food: s.food, scrap: s.scrap, cap: s.cap, tools: { ...s.tools }, souls: s.souls || 0 }); p.back = true; }
+    else if (Array.isArray(kit) && kit.length) {
+      const used = [];
+      for (const it of SHOP) if (kit.includes(it.id)) {
+        if (it.tool) { p.tools[it.tool] = 1; if (it.tool === 'bag') p.cap = C.WOOD_CAP_BAG; }
+        used.push(it.id);
+      }
+      if (used.includes('wood')) p.wood = p.cap;
+      if (used.includes('food')) p.food = Math.min(C.FOOD_CAP, p.food + 4);
+      if (used.length) { p.kit = used; this.emit({ e: 'kit', to: id, used }); }
+    }
     return p;
   }
+  // silver till en spelare (sparas hos spelaren själv, i telefonen)
+  silver(id, n, why) { if (n > 0 && this.pl[id]) this.emit({ e: 'silver', to: id, n: Math.round(n), why }); }
+  silverAll(n, why) { for (const id in this.pl) this.silver(id, n, why); }
   removePlayer(id) { const p = this.pl[id]; if (p && p.k) this.left[p.k] = this.keep(p); delete this.pl[id]; }
   keep(p) { return { n: p.n, hp: Math.max(40, p.hp), hu: Math.max(30, p.hu), wood: p.wood, food: p.food, scrap: p.scrap, cap: p.cap, tools: { ...p.tools }, souls: p.souls || 0 }; }
   save() {
@@ -62,13 +93,14 @@ export class Sim {
     return { t: this.t, day: this.day, phase: this.phase, pt: this.pt, fire: { ...this.fire }, beacons: this.beacons.map(b => ({ ...b })),
       hp: Array.from(this.hp), gone: this.goneList(), regrow: this.regrow.map(r => ({ ...r })), players,
       cr: this.cr.map(c => ({ ...c })), cid: this.cid, spawns: this.spawns.map(s => ({ ...s })), finale: this.finale, guards: 1,
-      diff: this.dk, finalePending: this.finalePending, packA: { ...this.packA } };
+      diff: this.dk, finalePending: this.finalePending, packA: { ...this.packA }, v99: 1 };
   }
   load(o) {
     Object.assign(this, { t: o.t, day: o.day, phase: o.phase, pt: o.pt, fire: o.fire, beacons: o.beacons, regrow: o.regrow,
       cr: o.cr, cid: o.cid, spawns: o.spawns, left: o.players || {} });
     this.setDiff(o.diff);
     this.finale = !!o.finale; this.finalePending = !!o.finalePending; this.packA = o.packA || {};
+    if (!o.v99 && this.finalePending && this.day < C.LAST_NIGHT) this.finalePending = false;   // sparat när sista natten kom tidigare
     if (!o.guards) this.spawnGuards();          // sparat innan vakterna fanns
     o.hp.forEach((v, i) => { if (i < this.hp.length) this.hp[i] = v; });
     for (const i of o.gone) if (i < this.gone.length) this.gone[i] = 1;
@@ -78,8 +110,8 @@ export class Sim {
     if (!p || p.down) return;
     p.x = m.x; p.z = m.z; p.r = m.r; p.mv = m.mv; p.sw = m.sw; p.tool = m.tool;
   }
-  say(id, text) { this.emit({ e: 'msg', to: id, text }); }
-  gain(id, text) { this.emit({ e: 'gain', to: id, text }); }
+  say(id, sv, en, v) { this.emit({ e: 'msg', to: id, text: fyllSv(sv, v), k: [sv, en], ...(v ? { v } : {}) }); }
+  gain(id, sv, en, v) { this.emit({ e: 'gain', to: id, text: fyllSv(sv, v), k: [sv, en], ...(v ? { v } : {}) }); }
 
   fireRadius() {
     const f = this.fire;
@@ -99,12 +131,12 @@ export class Sim {
     if (a.k === 'craft') {
       const c = CRAFTS.find(x => x.id === a.id);
       if (!c || p.tools[c.id]) return;
-      if (this.fire.lvl < c.lvl) return this.say(id, `Elden måste vara nivå ${c.lvl} först.`);
-      if (p.wood < c.wood || p.scrap < c.scrap) return this.say(id, 'Du har inte allt som behövs.');
+      if (this.fire.lvl < c.lvl) return this.say(id, 'Elden måste vara nivå {n} först.', 'The fire must be level {n} first.', { n: c.lvl });
+      if (p.wood < c.wood || p.scrap < c.scrap) return this.say(id, 'Du har inte allt som behövs.', 'You do not have everything you need.');
       p.wood -= c.wood; p.scrap -= c.scrap; p.tools[c.id] = 1;
       if (c.id === 'bag') p.cap = C.WOOD_CAP_BAG;
       this.emit({ e: 'craft', pid: id, id: c.id });
-      this.say(id, `Du byggde: ${c.name}.`);
+      this.say(id, 'Du byggde: {sak}.', 'You built: {sak}.', { sak: c.name });
       return;
     }
     if (a.k !== 'use') return;
@@ -115,14 +147,14 @@ export class Sim {
       if (p.souls) {                     // en eldsjäl från en boss: elden växer rejält
         const n = p.souls; p.souls = 0;
         this.fire.fuel = C.FUEL_MAX;
-        this.say(undefined, `${p.n} gav elden ${n === 1 ? 'en eldsjäl' : n + ' eldsjälar'}! Elden flammar upp.`);
+        this.say(undefined, '{namn} gav elden {n} × eldsjäl! Elden flammar upp.', '{namn} gave the fire {n} × fire spirit! The fire flares up.', { namn: p.n, n });
         this.feed(n * C.SOUL_FEED, id, true);
       }
     } else if (a.t === 'beacon') {
       const b = this.beacons[a.i], pos = this.w.beacons[a.i];
       if (!b || b.lit || dist(pos.x, pos.z) > 6 || p.wood <= 0) return;
       const lvlNeed = this.litCount() + 2;
-      if (this.fire.lvl < lvlNeed) return this.say(id, `Lägerelden måste vara nivå ${lvlNeed} innan nästa vårdkase kan tändas.`);
+      if (this.fire.lvl < lvlNeed) return this.say(id, 'Lägerelden måste vara nivå {n} innan nästa vårdkase kan tändas.', 'The campfire must be level {n} before the next beacon can be lit.', { n: lvlNeed });
       const need = this.beaconNeed(), n = Math.min(p.wood, need - b.w);
       p.wood -= n; b.w += n;
       if (b.w >= need) {
@@ -130,11 +162,12 @@ export class Sim {
         this.emit({ e: 'beacon', i: a.i, lit: true });
         for (const c of this.cr) if (c.guard && c.beacon === a.i) { c.hp = 0; c.noLoot = 1; }   // ljuset driver bort vakterna
         const left = this.beacons.length - this.litCount();
-        if (left) this.say(undefined, `En vårdkase brinner! ${left} kvar.`);
+        this.silverAll(EARN.beacon, 'beacon');
+        if (left) this.say(undefined, 'En vårdkase brinner! Kvar: {n}.', 'A beacon is burning! Left: {n}.', { n: left });
         else this.startFinale();
       } else {
         this.emit({ e: 'beacon', i: a.i, lit: false });
-        this.gain(id, `${b.w}/${need} ved i vårdkasen`);
+        this.gain(id, '{n}/{m} ved i vårdkasen', '{n}/{m} wood in the beacon', { n: b.w, m: need });
       }
     } else if (a.t === 'cre') {
       const c = this.cr.find(x => x.id === a.id);
@@ -153,31 +186,32 @@ export class Sim {
       const o = this.w.objs[a.id];
       if (!o || this.gone[o.id] || dist(o.x, o.z) > 5.5) return;
       if (o.kind === 'tree') {
-        if (p.wood >= p.cap) return this.say(id, 'Ryggsäcken är full. Lämna veden vid elden.');
+        if (p.wood >= p.cap) return this.say(id, 'Ryggsäcken är full. Lämna veden vid elden.', 'Your backpack is full. Leave the wood at the fire.');
         this.hp[o.id] -= p.tools.axe2 ? 2 : 1;
         this.emit({ e: 'hit', id: o.id });
         if (this.hp[o.id] <= 0) {
           const n = Math.min(o.wood, p.cap - p.wood);
-          p.wood += n; this.remove(o, C.REGROW_TREE); this.gain(id, `+${n} ved`);
+          p.wood += n; this.remove(o, C.REGROW_TREE); this.gain(id, '+{n} ved', '+{n} wood', { n });
         }
       } else if (o.kind === 'bush') {
-        if (p.food >= C.FOOD_CAP) return this.say(id, 'Du kan inte bära mer mat.');
-        p.food = Math.min(C.FOOD_CAP, p.food + 2); this.remove(o, C.REGROW_BUSH); this.gain(id, '+2 bär');
+        if (p.food >= C.FOOD_CAP) return this.say(id, 'Du kan inte bära mer mat.', 'You cannot carry more food.');
+        p.food = Math.min(C.FOOD_CAP, p.food + 2); this.remove(o, C.REGROW_BUSH); this.gain(id, '+{n} bär', '+{n} berries', { n: 2 });
       } else if (o.kind === 'mush') {
-        if (p.food >= C.FOOD_CAP) return this.say(id, 'Du kan inte bära mer mat.');
-        p.food++; this.remove(o, C.REGROW_MUSH); this.gain(id, '+1 svamp');
+        if (p.food >= C.FOOD_CAP) return this.say(id, 'Du kan inte bära mer mat.', 'You cannot carry more food.');
+        p.food++; this.remove(o, C.REGROW_MUSH); this.gain(id, '+{n} svamp', '+{n} mushroom', { n: 1 });
       } else if (o.kind === 'scrap') {
         this.hp[o.id]--; this.emit({ e: 'hit', id: o.id });
-        if (this.hp[o.id] <= 0) { p.scrap += 2; this.remove(o, 0); this.gain(id, '+2 skrot'); }
+        if (this.hp[o.id] <= 0) { p.scrap += 2; this.remove(o, 0); this.gain(id, '+{n} skrot', '+{n} scrap', { n: 2 }); }
       } else if (o.kind === 'treasure') {
         const it = ITEMS[o.item];
         p.tools[o.item] = 1; p.scrap += 6; p.food = Math.min(C.FOOD_CAP, p.food + 3);
         this.remove(o, 0);
         this.emit({ e: 'treasure', pid: id, item: o.item });
-        this.say(undefined, `${p.n} hittade ${it.name}! ${it.desc}`);
-        this.gain(id, '+6 skrot, +3 mat');
+        this.say(undefined, '{namn} hittade {sak}! {text}', '{namn} found {sak}! {text}', { namn: p.n, sak: it.name, text: it.desc });
+        this.gain(id, '+{n} skrot, +{m} mat', '+{n} scrap, +{m} food', { n: 6, m: 3 });
+        this.silver(id, EARN.treasure, 'treasure');
       } else if (o.kind === 'chest') {
-        p.scrap += 3; p.food = Math.min(C.FOOD_CAP, p.food + 2); this.remove(o, 0); this.gain(id, '+3 skrot, +2 mat');
+        p.scrap += 3; p.food = Math.min(C.FOOD_CAP, p.food + 2); this.remove(o, 0); this.gain(id, '+{n} skrot, +{m} mat', '+{n} scrap, +{m} food', { n: 3, m: 2 });
       }
     }
   }
@@ -192,13 +226,15 @@ export class Sim {
     f.fed += n;
     this.fireOutSaid = false;
     this.emit({ e: 'feed', n });
-    if (!soul) this.gain(id, `+${n} ved på elden`);
+    if (!soul) this.gain(id, '+{n} ved på elden', '+{n} wood on the fire', { n });
+    const LVL = [null, null, tt('Elden växer! Nivå 2: en större eldstad. Ny sak vid arbetsbänken.', 'The fire grows! Level 2: a bigger fireplace. New item at the workbench.'),
+      tt('Elden växer! Nivå 3: en härd av sten. Nya saker vid arbetsbänken.', 'The fire grows! Level 3: a stone hearth. New items at the workbench.'),
+      tt('Elden växer! Nivå 4: resta stenar runt elden.', 'The fire grows! Level 4: standing stones around the fire.'),
+      tt('Elden växer! Nivå 5: ett stort bål med glödande runor.', 'The fire grows! Level 5: a great bonfire with glowing runes.')];
     while (f.lvl < C.FIRE_LEVELS.length && f.fed >= C.FIRE_LEVELS[f.lvl]) {
       f.lvl++;
       this.emit({ e: 'lvl', lvl: f.lvl });
-      this.say(undefined, ['', '', 'Elden växer! Nivå 2: en större eldstad. Ny sak vid arbetsbänken.',
-        'Elden växer! Nivå 3: en härd av sten. Nya saker vid arbetsbänken.', 'Elden växer! Nivå 4: resta stenar runt elden.',
-        'Elden växer! Nivå 5: ett stort bål med glödande runor.'][f.lvl]);
+      this.say(undefined, LVL[f.lvl].sv, LVL[f.lvl].en);
     }
   }
 
@@ -218,6 +254,10 @@ export class Sim {
   // ---------------------------------------------------------------- tiden går
   step(dt) {
     if (this.over) return;
+    if (!this.full && this.day > C.FREE_NIGHTS) {        // gratis till och med natt 15: allt står still vid betalrutan
+      if (!this.paywall) { this.paywall = true; this.emit({ e: 'paywall', on: true }); }
+      return;
+    }
     this.t += dt;
     const len = this.phase === 'day' ? C.DAY_LEN : C.NIGHT_LEN * (this.finale ? C.FINALE_LEN : 1);
     this.pt += dt / len;
@@ -225,25 +265,28 @@ export class Sim {
       this.pt = 0;
       if (this.phase === 'day') {
         this.phase = 'night';
-        if (this.finalePending && this.day >= this.D.finaleDay) { this.finalePending = false; this.finale = true; this.emit({ e: 'finale' }); }
+        // natt 99 är den sista natten (Carl 2026-12-09), vårdkasar eller inte
+        if (this.day >= C.LAST_NIGHT && !this.finale) { this.finalePending = false; this.finale = true; this.emit({ e: 'finale' }); }
         this.planNight();
         this.emit({ e: 'phase', phase: 'night', day: this.day });
-        this.say(undefined, this.finale ? 'Den sista natten. Håll elden vid liv till gryningen!' : `Natt ${this.day}. Håll dig i ljuset.`);
+        if (this.finale) this.say(undefined, 'Den sista natten. Håll elden vid liv till gryningen!', 'The last night. Keep the fire alive until dawn!');
+        else this.say(undefined, 'Natt {n}. Håll dig i ljuset.', 'Night {n}. Stay in the light.', { n: this.day });
       } else {
-        if (this.finale) { this.over = 'won'; this.emit({ e: 'over', won: true }); return; }
+        if (this.finale) { this.over = 'won'; this.silverAll(EARN.win, 'win'); this.emit({ e: 'over', won: true }); return; }
+        this.silverAll(EARN.dawn + Math.min(EARN.dawnMax, this.day * EARN.dawnPerNight), 'dawn');
         this.phase = 'day'; this.day++;
         this.emit({ e: 'phase', phase: 'day', day: this.day });
-        const fd = this.D.finaleDay;
-        this.say(undefined, this.finalePending
-          ? (this.day >= fd ? `Gryning. Dag ${this.day}. I natt kommer den sista natten.` : `Gryning. Dag ${this.day}. Den sista natten kommer natt ${fd}.`)
-          : `Gryning. Dag ${this.day}.`);
+        const fd = C.LAST_NIGHT;
+        if (this.day >= fd) this.say(undefined, 'Gryning. Dag {n}. I natt kommer den sista natten.', 'Dawn. Day {n}. Tonight the last night comes.', { n: this.day });
+        else if (!this.full && this.day > C.FREE_NIGHTS) this.say(undefined, 'Gryning. Ni har klarat {n} nätter!', 'Dawn. You have survived {n} nights!', { n: C.FREE_NIGHTS });
+        else this.say(undefined, 'Gryning. Dag {n}.', 'Dawn. Day {n}.', { n: this.day });
       }
     }
     const night = this.phase === 'night';
     const f = this.fire;
     if (f.fuel > 0) {
       f.fuel = Math.max(0, f.fuel - dt * (night ? C.BURN_NIGHT : C.BURN_DAY));
-      if (f.fuel <= 0 && !this.fireOutSaid) { this.fireOutSaid = true; this.say(undefined, 'Elden har slocknat! Lägg på ved.'); }
+      if (f.fuel <= 0 && !this.fireOutSaid) { this.fireOutSaid = true; this.say(undefined, 'Elden har slocknat! Lägg på ved.', 'The fire has gone out! Add wood.'); }
     }
     const L = this.lights(), ids = Object.keys(this.pl);
     let allDown = ids.length > 0;
@@ -255,7 +298,7 @@ export class Sim {
           p.down = false; p.hp = 60; p.hu = Math.max(p.hu, 40); p.x = 2.4; p.z = 2.4;
           f.fuel = Math.max(1, f.fuel - C.RESPAWN_FUEL);
           this.emit({ e: 'up', pid: id });
-          this.say(id, 'Elden väckte dig. Det kostade lite av glöden.');
+          this.say(id, 'Elden väckte dig. Det kostade lite av glöden.', 'The fire woke you. It cost some of its glow.');
         }
         continue;
       }
@@ -278,19 +321,13 @@ export class Sim {
     this.stepArrows(dt);
   }
 
-  // alla fyra vårdkasar brinner: mörkret samlar sig för en sista, lång natt. Klarar ni den har ni vunnit.
+  // alla fyra vårdkasar brinner: mörkret samlar sig. Den sista natten är natt 99 (C.LAST_NIGHT); vårdkasarna ger ljus,
+  // silver och driver bort vakterna, men flyttar inte slutet (Carl 2026-12-09: «sista natten flyttas till natt 99»).
   startFinale() {
     if (this.finale) return;
-    const fd = this.D.finaleDay;
-    if (this.day < fd) {                     // för tidigt: mörkret samlar sig, och nätterna blir värre under tiden
-      this.finalePending = true;
-      this.say(undefined, `Alla fyra vårdkasar brinner! Mörkret samlar sig. Den sista natten kommer natt ${fd} – håll ut till dess.`);
-      return;
-    }
-    this.finale = true;
-    this.emit({ e: 'finale' });
-    if (this.phase === 'day') { this.pt = Math.max(this.pt, 0.86); this.say(undefined, 'Alla fyra vårdkasar brinner! Mörkret samlar sig för en sista natt – den kommer snart.'); }
-    else { this.planNight(); this.pt = 0.02; this.say(undefined, 'Alla fyra vårdkasar brinner! Den sista natten börjar nu. Håll ut till gryningen!'); }
+    this.finalePending = true;
+    this.say(undefined, 'Alla fyra vårdkasar brinner! Mörkret samlar sig. Den sista natten kommer natt {n} – håll ut till dess.',
+      'All four beacons are burning! The darkness gathers. The last night comes on night {n} – hold out until then.', { n: C.LAST_NIGHT });
   }
 
   stepArrows(dt) {
@@ -318,8 +355,8 @@ export class Sim {
       const lost = p.wood, ls = Math.ceil(p.scrap / 2);   // den som faller tappar veden och halva skrotet
       p.wood = 0; p.scrap -= ls;
       this.emit({ e: 'down', pid: id });
-      this.say(undefined, `${p.n} föll i mörkret.`);
-      if (lost || ls) this.say(id, `Du tappade ${[lost && lost + ' ved', ls && ls + ' skrot'].filter(Boolean).join(' och ')} när du föll.`);
+      this.say(undefined, '{namn} föll i mörkret.', '{namn} fell in the dark.', { namn: p.n });
+      if (lost || ls) this.say(id, 'Du tappade {n} ved och {m} skrot när du föll.', 'You dropped {n} wood and {m} scrap when you fell.', { n: lost, m: ls });
     }
   }
 
@@ -328,6 +365,7 @@ export class Sim {
     const n = this.power(), K = this.D.count, players = Math.max(1, Object.keys(this.pl).length);
     const skuggor = Math.min(34, Math.round((3 + n * 2 + (players - 1) * 2) * K));
     const troll = this.day >= 3 ? Math.min(6, Math.round(Math.floor((n - 1) / 2) * K)) : 0;
+    const R = C.RAIDER_DAY;
     this.spawns = []; this.raeSaid = false; this.packA = {};
     // skuggorna jagar i flockar om tre–fyra från samma håll och omringar den de jagar
     const packSize = n >= 4 ? 4 : 3, packs = Math.ceil(skuggor / packSize);
@@ -336,9 +374,9 @@ export class Sim {
     // Rået: första natten bara tittar det, sedan jagar det – två stycken från natt 5
     if (n === 1) this.spawns.push({ at: 0.22, type: 'rae', shy: true });
     else { this.spawns.push({ at: 0.06, type: 'rae' }); if (n >= 5) this.spawns.push({ at: 0.45, type: 'rae' }); }
-    // rövarna: från natt 3, några först och sedan fler varje natt; från natt 6 har några pilbåge
-    let raiders = this.day >= 3 ? Math.min(22, Math.round((2 + (n - 3) * 2 + (players - 1)) * K)) : 0;
-    let archers = this.day >= 6 ? Math.min(raiders - 1, Math.round(raiders * Math.min(0.5, 0.2 + (n - 6) * 0.08))) : 0;
+    // rövarna: från natt 4 (Carl 2026-12-09, förut 3), några först och sedan fler varje natt; från natt 6 har några pilbåge
+    let raiders = this.day >= R ? Math.min(22, Math.round((2 + Math.max(0, n - R) * 2 + (players - 1)) * K)) : 0;
+    let archers = this.day >= C.ARCHER_DAY ? Math.min(raiders - 1, Math.round(raiders * Math.min(0.5, 0.2 + (n - C.ARCHER_DAY) * 0.08))) : 0;
     if (this.finale) {
       for (let i = 0; i < 12; i++) this.spawns.push({ at: 0.05 + i * 0.06, type: 'skugga' });
       for (let i = 0; i < 3; i++) this.spawns.push({ at: 0.15 + i * 0.25, type: 'troll' });
@@ -366,12 +404,12 @@ export class Sim {
       const x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
       if (Math.hypot(x, z) > C.WORLD_R + 6 || this.lightAt(L, x, z, 6)) continue;
       if (s.pack !== undefined && !pk) this.packA[s.pack] = { a, tid };
-      const hp = type === 'troll' ? Math.round((16 + n * 1.5) * H) : rae ? 30 + this.day * 3 : Math.round((3.5 + n * 0.55) * H);
+      const hp = type === 'troll' ? Math.round((16 + n * 1.5) * H) : rae ? 30 + Math.min(this.day, 40) * 3 : Math.round((3.5 + n * 0.55) * H);
       this.cr.push({ id: this.cid++, type, x, z, rot: 0, hp,
         fa: type === 'skugga' ? (Math.random() - 0.5) * 2.6 : 0,   // omringar: varje skugga går mot en egen sida av målet
         cd: 1, stun: 0, dir: Math.random() < 0.5 ? 1 : -1, dash: 2 + Math.random() * 3, dashing: 0, flee: 0,
         ...(rae ? { st: RAE.STALK, tt: 0, stareT: 0, tgt: tid, shy: !!shy } : {}) });
-      if (rae && !this.raeSaid) { this.raeSaid = true; this.say(undefined, shy ? 'Hör du? Något går i skogen …' : 'Det knakar i skogen. Rået är på väg.'); }
+      if (rae && !this.raeSaid) { this.raeSaid = true; if (shy) this.say(undefined, 'Hör du? Något går i skogen …', 'Do you hear that? Something is moving in the forest …'); else this.say(undefined, 'Det knakar i skogen. Rået är på väg.', 'Branches crack in the forest. The Rå is coming.'); }
       return;
     }
   }
@@ -383,10 +421,9 @@ export class Sim {
       hp: Math.round(((archer ? 4 : 6) + this.power() * 0.6) * this.D.hp), cd: 1 + Math.random(), stun: 0, flee: 0,
       fa: archer ? 0 : (Math.random() - 0.5) * 2.2 });
     if (s.wave) {
-      const dirs = ['öster', 'sydost', 'söder', 'sydväst', 'väster', 'nordväst', 'norr', 'nordost'];
       const k = Math.round((((a % 6.283) + 6.283) % 6.283) / (Math.PI / 4)) % 8;
       this.emit({ e: 'raid', a });
-      this.say(undefined, `Rövare! De kommer från ${dirs[k]}. De är inte rädda för ljuset – försvara elden!`);
+      this.say(undefined, 'Rövare! De kommer från {hall}. De är inte rädda för ljuset – försvara elden!', 'Raiders! They are coming from {hall}. They are not afraid of the light – defend the fire!', { hall: DIRS[k] });
     }
   }
 
@@ -404,11 +441,11 @@ export class Sim {
     }
     let vx = 0, vz = 0, sp = g.sp;
     if (best) {
-      if (!c.angry && boss) this.emit({ e: 'boss', id: c.id, n: g.name });
+      if (!c.angry && boss) this.emit({ e: 'boss', id: c.id, type: c.type });
       c.angry = 1;
       if (boss && !c.rage && c.hp < c.mhp * 0.5) {   // halvvägs: bossen blir rasande, snabbare och slår oftare
         c.rage = 1; this.emit({ e: 'growl', id: c.id });
-        this.say(undefined, `${g.name} blir rasande!`);
+        this.say(undefined, '{namn} blir rasande!', '{namn} flies into a rage!', { namn: g.name });
       }
       if (c.rage) sp *= 1.25;
       const dx = best.x - c.x, dz = best.z - c.z, d = bd || 1;
@@ -487,7 +524,7 @@ export class Sim {
     } else if (d > fireR + 0.8) { vx = dx / d; vz = dz / d; }
     else if (this.fire.fuel > 0) {                  // vid elden: släcker den
       this.fire.fuel = Math.max(0, this.fire.fuel - dt * 0.6);
-      if (!this.douseSaid || this.t - this.douseSaid > 20) { this.douseSaid = this.t; this.say(undefined, 'Rövarna släcker elden! Skynda tillbaka!'); }
+      if (!this.douseSaid || this.t - this.douseSaid > 20) { this.douseSaid = this.t; this.say(undefined, 'Rövarna släcker elden! Skynda tillbaka!', 'The raiders are putting out the fire! Hurry back!'); }
     }
     c.x += vx * sp * dt; c.z += vz * sp * dt;
   }
@@ -628,13 +665,14 @@ export class Sim {
       if (!p) continue;
       if (c.boss !== undefined) {                   // bossen ger sin eldsjäl
         p.souls = (p.souls || 0) + 1; p.scrap += 10; p.food = Math.min(C.FOOD_CAP, p.food + 3);
-        this.say(undefined, `${p.n} fällde ${GUARD[c.type].name}! Bär eldsjälen till lägerelden.`);
-        this.gain(c.lastHit, '+1 eldsjäl, +10 skrot, +3 mat');
+        this.say(undefined, '{namn} fällde {boss}! Bär eldsjälen till lägerelden.', '{namn} defeated {boss}! Carry the fire spirit to the campfire.', { namn: p.n, boss: GUARD[c.type].name });
+        this.gain(c.lastHit, '+1 eldsjäl, +{n} skrot, +{m} mat', '+1 fire spirit, +{n} scrap, +{m} food', { n: 10, m: 3 });
+        this.silver(c.lastHit, EARN.boss, 'boss');
         for (const m of this.cr) if (m.minion === c.id) { m.hp = 0; m.noLoot = 1; }
-      } else if (c.type === 'vatte' && !c.minion && Math.random() < 0.6) { p.scrap += 1; this.gain(c.lastHit, '+1 skrot'); }
+      } else if (c.type === 'vatte' && !c.minion && Math.random() < 0.6) { p.scrap += 1; this.gain(c.lastHit, '+{n} skrot', '+{n} scrap', { n: 1 }); }
       else if (c.raider) {
-        if (Math.random() < 0.5) { p.scrap += 1; this.gain(c.lastHit, '+1 skrot'); }
-        else if (p.food < C.FOOD_CAP) { p.food++; this.gain(c.lastHit, '+1 mat'); }
+        if (Math.random() < 0.5) { p.scrap += 1; this.gain(c.lastHit, '+{n} skrot', '+{n} scrap', { n: 1 }); }
+        else if (p.food < C.FOOD_CAP) { p.food++; this.gain(c.lastHit, '+{n} mat', '+{n} food', { n: 1 }); }
       }
     }
   }
@@ -646,7 +684,7 @@ export class Sim {
     for (const id in this.pl) {
       const p = this.pl[id];
       pl[id] = { n: p.n, c: p.c, x: r1(p.x), z: r1(p.z), r: r1(p.r), mv: p.mv, sw: p.sw, tool: p.tool, hp: Math.round(p.hp), hu: Math.round(p.hu),
-        wood: p.wood, food: p.food, scrap: p.scrap, cap: p.cap, tools: p.tools, down: p.down, downT: Math.ceil(p.downT), souls: p.souls || 0 };
+        wood: p.wood, food: p.food, scrap: p.scrap, cap: p.cap, tools: p.tools, down: p.down, downT: Math.ceil(p.downT), souls: p.souls || 0, ...(p.v ? { v: p.v } : {}) };
     }
     return {
       t: r1(this.t), day: this.day, phase: this.phase, pt: Math.round(this.pt * 1000) / 1000,
@@ -657,7 +695,7 @@ export class Sim {
       pl, cr: this.cr.filter(c => !c.guard || c.angry || Object.values(this.pl).some(p => Math.abs(p.x - c.x) < 70 && Math.abs(p.z - c.z) < 70))
         .map(c => [c.id, CR_TYPES.indexOf(c.type), r1(c.x), r1(c.z), r1(c.rot), c.flee, c.st || 0, c.boss !== undefined ? Math.round(c.hp / c.mhp * 100) / 100 : 0]),
       ar: this.arrows.map(a => [a.id, r1(a.x), r1(a.z), r1(Math.atan2(a.vx, a.vz))]),
-      finale: this.finale, over: this.over, fd: this.finalePending ? this.D.finaleDay : 0,
+      finale: this.finale, over: this.over, fd: this.finalePending ? C.LAST_NIGHT : 0, pay: this.paywall ? 1 : 0, full: this.full ? 1 : 0,
     };
   }
   goneList() { const l = []; for (let i = 0; i < this.gone.length; i++) if (this.gone[i]) l.push(i); return l; }

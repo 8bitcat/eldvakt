@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { C, CR_TYPES, RAE, GUARD } from './config.js';
+import { t } from './sprak.js';
 
 const MODELS = ['pine_a', 'pine_b', 'pine_c', 'birch', 'stump', 'rock_a', 'rock_b', 'bush', 'bush_berries', 'mushroom', 'grass', 'fern',
   'flower_w', 'flower_b', 'flower_y', 'campfire', 'logpile', 'scrap', 'chest', 'beacon', 'runestone', 'tent', 'workbench',
@@ -419,7 +420,7 @@ export class Gfx {
           const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
           const x = cv.getContext('2d');
           x.font = 'bold 40px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-          x.lineWidth = 7; x.strokeStyle = 'rgba(0,0,0,.8)'; x.strokeText(GUARD[kind].name, 256, 34); x.fillStyle = '#ffcf6a'; x.fillText(GUARD[kind].name, 256, 34);
+          x.lineWidth = 7; x.strokeStyle = 'rgba(0,0,0,.8)'; const bn = t(GUARD[kind].name); x.strokeText(bn, 256, 34); x.fillStyle = '#ffcf6a'; x.fillText(bn, 256, 34);
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, fog: false }));
           const sz = GUARD[kind].size; sp.scale.set(4.4 / sz, 0.55 / sz, 1); sp.position.y = { troll: 3.7, rae: 3.3, vatte: 1.6, skugga: 2.4 }[base] + 0.6 / sz; c.g.add(sp);
         }
