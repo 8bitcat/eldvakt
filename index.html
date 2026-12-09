@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="sv">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1016">
-<title>Eldvakt</title>
+<title>Last Fire</title>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
@@ -13,21 +13,24 @@
 <script src="vendor/peerjs.min.js"></script>
 </head>
 <body>
+<!-- All text sätts av js/main.js (texter()) på spelarens språk. Namnet kommer ur js/config.js (NAME). -->
 <canvas id="c"></canvas>
 
 <div id="hud" hidden>
   <div id="tl" class="panel">
     <div class="bar hp"><span>❤️</span><div><i id="hpBar"></i></div></div>
     <div class="bar hu"><span>🍖</span><div><i id="huBar"></i></div></div>
+    <div id="silverHud">🪙 <b id="silverNum">0</b></div>
   </div>
   <div id="tc" class="panel">
-    <div id="clock"><b id="dayLbl">Dag 1</b><div class="track"><i id="clockBar"></i></div></div>
-    <div id="fire"><span>🔥</span><b id="fireLvl">Nivå 1</b><div class="track fuel"><i id="fuelBar"></i></div><small id="fireNext"></small></div>
+    <div id="clock"><b id="dayLbl"></b><div class="track"><i id="clockBar"></i></div></div>
+    <div id="fire"><span>🔥</span><b id="fireLvl"></b><div class="track fuel"><i id="fuelBar"></i></div><small id="fireNext"></small></div>
   </div>
   <div id="tr" class="panel">
     <div id="bag"><span>🪵 <b id="wood">0/10</b></span><span>🍓 <b id="food">0</b></span><span>⚙️ <b id="scrap">0</b></span></div>
-    <div id="goal">Vårdkasar <b id="lit">0/4</b></div>
+    <div id="goal"><span id="goalLbl"></span> <b id="lit">0/4</b></div>
     <div id="room"></div>
+    <div id="roomBtns" hidden><button id="btnInvite" class="mini">👥</button><button id="btnShare" class="mini">🔗</button></div>
   </div>
   <div id="dread"></div>
   <div id="boss" hidden><b id="bossName"></b><div class="bar"><i id="bossBar"></i></div></div>
@@ -46,9 +49,9 @@
 
 <div id="craft" class="overlay" hidden>
   <div class="card">
-    <h2>Arbetsbänken</h2>
+    <h2 id="craftTitle"></h2>
     <div id="craftList"></div>
-    <button id="craftClose" class="btn">Stäng</button>
+    <button id="craftClose" class="btn"></button>
   </div>
 </div>
 
@@ -56,25 +59,73 @@
   <div class="card">
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
-    <button id="endAgain" class="btn big">Spela igen</button>
+    <button id="endAgain" class="btn big"></button>
+  </div>
+</div>
+
+<!-- betalrutan: gryningen efter natt 15 utan hela spelet (docs/KOP.md) -->
+<div id="pay" class="overlay" hidden>
+  <div class="card">
+    <div class="payIcon">🔥</div>
+    <h2 id="payTitle"></h2>
+    <p id="payText"></p>
+    <button id="payBuy" class="btn big"></button>
+    <button id="payRestore" class="btn"></button>
+    <p id="payMsg" class="msg"></p>
+    <button id="payMenu" class="btn"></button>
+  </div>
+</div>
+
+<!-- butiken: startsaker för silver, silver för riktiga pengar, hela spelet -->
+<div id="shop" class="overlay" hidden>
+  <div class="card wide">
+    <div class="shopHead"><h2 id="shopTitle"></h2><div class="wallet">🪙 <b id="shopSilver">0</b></div><button id="shopClose" class="btn x">✕</button></div>
+    <p id="shopMsg" class="msg"></p>
+    <h3 id="shopKitTitle"></h3>
+    <div id="shopItems" class="grid"></div>
+    <h3 id="shopPackTitle"></h3>
+    <small id="shopPackText" class="note"></small>
+    <div id="shopPacks" class="grid packs"></div>
+    <div id="shopFull"></div>
+    <button id="shopRestore" class="btn"></button>
+    <small id="shopFine" class="note"></small>
+  </div>
+</div>
+
+<!-- vänner -->
+<div id="friends" class="overlay" hidden>
+  <div class="card wide">
+    <div class="shopHead"><h2 id="frTitle"></h2><button id="frClose" class="btn x">✕</button></div>
+    <div class="myCode"><span id="frMyLbl"></span> <b id="frMyCode">…</b> <button id="frCopy" class="btn mini"></button></div>
+    <div class="join frAdd"><input id="frCode" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false"><button id="frAddBtn" class="btn"></button></div>
+    <p id="frMsg" class="msg"></p>
+    <div id="frList"></div>
+    <button id="frNotif" class="btn" hidden></button>
   </div>
 </div>
 
 <div id="menu" class="overlay">
   <div class="card">
-    <h1>ELDVAKT</h1>
-    <p class="sub">Håll elden vid liv. Tänd de fyra vårdkasarna. Stanna i ljuset när natten kommer.</p>
-    <div id="resumeRow" hidden><button id="optResume" class="seg on"></button><button id="optNew" class="seg">Nytt spel</button></div>
-    <div id="loading"><div class="track"><i id="loadBar"></i></div><small>Laddar skogen …</small></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="tagline"></p>
+    <div id="invites"></div>
+    <div id="resumeRow" hidden><button id="optResume" class="seg on"></button><button id="optNew" class="seg"></button></div>
+    <div id="loading"><div class="track"><i id="loadBar"></i></div><small id="loadTxt">…</small></div>
     <div id="menuMain" hidden>
-      <label>Ditt namn <input id="name" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      <div id="menuTop">
+        <button id="btnShop" class="btn shopBtn">🛒 <span id="btnShopLbl"></span> <b>🪙 <span id="menuSilver">0</span></b></button>
+        <button id="btnFriends" class="btn">👥 <span id="btnFriendsLbl"></span> <b id="frOnline" hidden></b></button>
+        <select id="lang" aria-label="Language"></select>
+      </div>
+      <label><span id="nameLbl"></span> <input id="name" maxlength="12" autocomplete="off" spellcheck="false"></label>
       <div id="colors"></div>
-      <div id="diffRow"><button class="seg" data-d="normal">Normal</button><button class="seg" data-d="svar">Svår</button><button class="seg" data-d="mardrom">Mardröm</button></div>
-      <button id="playSolo" class="btn big">Spela ensam</button>
-      <button id="playHost" class="btn big">Starta spel ihop</button>
-      <div class="join"><input id="code" maxlength="4" placeholder="KOD" autocomplete="off" spellcheck="false"><button id="playJoin" class="btn">Gå med</button></div>
+      <div id="diffRow"><button class="seg" data-d="normal"></button><button class="seg" data-d="svar"></button><button class="seg" data-d="mardrom"></button></div>
+      <div id="kitRow"></div>
+      <button id="playSolo" class="btn big"></button>
+      <button id="playHost" class="btn big"></button>
+      <div class="join"><input id="code" maxlength="4" autocomplete="off" spellcheck="false"><button id="playJoin" class="btn"></button></div>
       <p id="menuMsg"></p>
-      <small class="keys">Tangenter: WASD eller pilar för att gå · mellanslag eller klick för att använda · F för att äta</small>
+      <small class="keys" id="keys"></small>
     </div>
     <small id="ver"></small>
   </div>

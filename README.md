@@ -1,13 +1,22 @@
-# ELDVAKT
+# Last Fire: Survive the Night
+
+Arbetsnamnet var Eldvakt (repot, bundle-id `io.eightbitcat.eldvakt`). Namnet står på ett enda ställe: `NAME` och
+`SHORT_NAME` i `js/config.js`.
 
 Överlevnadsspel i low poly för iPhone och webbläsare. Håll lägerelden vid liv, samla ved, mat och skrot,
-stanna i ljuset när natten kommer och tänd de fyra vårdkasarna ute i skogen. Ensam eller upp till sex ihop.
+stanna i ljuset när natten kommer och tänd de fyra vårdkasarna ute i skogen. Ensam eller upp till sex ihop. Natt 1–15 är gratis, hela spelet (till natt 99) är ett köp i appen.
+Femton språk: en, sv, da, de, es, fr, id, it, nb, nl, pl, pt, tr, vi och ar (höger till vänster).
 
 - `index.html`, `js/`, `css/` – spelet (three.js, inga byggsteg)
 - `art/build_models.py` – bygger alla modeller i Blender och exporterar `models/*.glb` (+ `art/eldvakt_models.blend`)
 - `tools/run_blender.py` – kör Blender i bakgrunden med det delade låset (en tung process åt gången)
 - `tools/serve.mjs` – lokal webbserver: `node tools/serve.mjs` → http://localhost:8931
 - `tools/sim-test.mjs` – spelreglerna utan grafik · `tools/rae-test.mjs` – Rået · `tools/world-test.mjs` – vakter, skatter, bossar, rövare, sista natten
+- `tools/betal-test.mjs` – betalväggen, natt 99, silvret och startsakerna · `tools/test-v6.mjs` – språken, butiken,
+  köpen och betalrutan i Chromium · `tools/vanner-test.mjs` – vänner och inbjudan i Chromium mot en lokal vänserver
+- `server/` – vänservern (Cloudflare Worker, lastfire.8bitcat.io): `node server/test.mjs` provar den lokalt,
+  `bash tools/server-deploy.sh` lägger ut den
+- `tools/i18n-nycklar.mjs` – samlar alla texter som ska översättas (`js/i18n/<språk>.js`)
 - `tools/shot.mjs`, `tools/shot2.mjs`, `tools/mp-test.mjs`, `tools/test-v2.mjs`, `tools/shot-rae.mjs`, `tools/shot-v4.mjs` – provkörning i Chromium med skärmbilder i `shots/`
 
 ## Så hänger det ihop
@@ -31,7 +40,7 @@ Modellerna har färg per yta (inga texturer). Magenta i spelarmodellen byts mot 
   och flyr när vårdkasen tänds.
 - **Bossar**, en i varje del av skogen: Stentrollet (slår i marken), Vättekungen (kallar på vättar), Råmodern
   (rusar) och Skuggfursten (dyker upp bakom en). Den som fäller en boss får en eldsjäl som får elden att växa.
-- **Rövare** från natt 3: människor som inte är rädda för ljuset. Går på spelarna, annars på elden och släcker den.
+- **Rövare** från natt 4 (förut 3): människor som inte är rädda för ljuset. Går på spelarna, annars på elden och släcker den.
   Några först, fler för varje natt; från natt 6 har några pilbåge.
 
 ## Striden och svårigheten (0.5.0)
@@ -44,7 +53,7 @@ Modellerna har färg per yta (inga texturer). Magenta i spelarmodellen byts mot 
   sin ved och halva skrotet, och det tar 14 s och 20 bränsle att vakna.
 - Bossarna har mer liv och blir rasande vid halva livet.
 - Svårighet väljs vid nytt spel: **Normal**, **Svår** och **Mardröm** (mer liv, skada, fler fiender, sämre läkning,
-  snabbare hunger). Sista natten kommer tidigast natt 10, 12 eller 15, även om alla vårdkasar brinner tidigare.
+  snabbare hunger). Från 0.6.0 är natt 99 den sista natten, se nedan.
 - `tools/strid-test.mjs` mäter striden, `tools/test-v5.mjs` provar menyn och sparfilen i Chromium.
 
 ## Elden, skatterna och slutet
@@ -52,5 +61,20 @@ Modellerna har färg per yta (inga texturer). Magenta i spelarmodellen byts mot 
 - Elden har fem nivåer och eldstaden byggs om för varje (större ring, härd, resta stenar, stort bål). Nivå 4 och 5
   ger nya saker vid arbetsbänken (läderrustning, glödsvärd).
 - Fyra skattkistor vid gravhögar: Lyktan, Ringbrynjan, Vindkängorna, Bärnstensamuletten.
-- När alla fyra vårdkasar brinner kommer den sista natten: längre, med allt på en gång. Klarar ni er till gryningen
-  har ni vunnit.
+- Natt 99 är den sista natten: längre, med allt på en gång. Klarar ni er till gryningen har ni vunnit.
+
+## Köp, silver och butiken (0.6.0)
+
+- Natt 1–15 är gratis. I gryningen efter natt 15 kommer betalrutan; hela spelet kostar $1.99 och sparfilen ligger kvar.
+  I ett rum gäller värdens köp. Natt 99 är sista natten, och svårigheten växer långsammare efter natt 15.
+- Silver tjänas i varje gryning, för vårdkasar, bossar och skatter, och kan köpas i tre paket. Det köper startsaker i
+  butiken i menyn (fackla, ryggsäck, yxa, spjut, rustning, ved, mat). Allt står i [docs/KOP.md](docs/KOP.md).
+
+## Vänner (0.6.0)
+
+- Varje spelare har en vänkod (XXXX-XXXX). Lägg till en vän med koden eller med «Bli vänner» i ett rum; när båda sagt
+  ja ser man när vännen är inne och i vilket rum.
+- «Bjud in» skickar en notis med rumskoden. Ett tryck på notisen (eller länken `https://lastfire.8bitcat.io/r/KOD`,
+  `lastfire://rum/KOD`) öppnar spelet i rummet. Vännerna får en notis när man öppnar appen (högst var 30:e minut).
+- Servern sparar bara vänkoden, en hash av den hemliga nyckeln, spelarnamnet, språket, när appen senast var öppen,
+  vännerna, telefonens push-token och inbjudningar i en timme. Se kommentaren överst i `server/src/index.js`.
