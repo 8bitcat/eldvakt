@@ -1,0 +1,1526 @@
+[
+ {
+  "k": "+1 fire spirit, +{n} scrap, +{m} food",
+  "sv": "+1 eldsjäl, +{n} skrot, +{m} mat",
+  "filer": [
+   "sim.js:669"
+  ]
+ },
+ {
+  "k": "+{n} berries",
+  "sv": "+{n} bär",
+  "filer": [
+   "sim.js:198"
+  ]
+ },
+ {
+  "k": "+{n} food",
+  "sv": "+{n} mat",
+  "filer": [
+   "sim.js:675"
+  ]
+ },
+ {
+  "k": "+{n} mushroom",
+  "sv": "+{n} svamp",
+  "filer": [
+   "sim.js:201"
+  ]
+ },
+ {
+  "k": "+{n} scrap",
+  "sv": "+{n} skrot",
+  "filer": [
+   "sim.js:204",
+   "sim.js:672",
+   "sim.js:674"
+  ]
+ },
+ {
+  "k": "+{n} scrap, +{m} food",
+  "sv": "+{n} skrot, +{m} mat",
+  "filer": [
+   "sim.js:211",
+   "sim.js:214"
+  ]
+ },
+ {
+  "k": "+{n} silver – thank you!",
+  "sv": "+{n} silver – tack!",
+  "filer": [
+   "kop.js:109"
+  ]
+ },
+ {
+  "k": "+{n} wood",
+  "sv": "+{n} ved",
+  "filer": [
+   "sim.js:194"
+  ]
+ },
+ {
+  "k": "+{n} wood on the fire",
+  "sv": "+{n} ved på elden",
+  "filer": [
+   "sim.js:229"
+  ]
+ },
+ {
+  "k": "A beacon is burning! Left: {n}.",
+  "sv": "En vårdkase brinner! Kvar: {n}.",
+  "filer": [
+   "sim.js:166"
+  ]
+ },
+ {
+  "k": "A friend code has eight characters.",
+  "sv": "En vänkod har åtta tecken.",
+  "filer": [
+   "main.js:665"
+  ]
+ },
+ {
+  "k": "Add",
+  "sv": "Lägg till",
+  "filer": [
+   "main.js:77"
+  ]
+ },
+ {
+  "k": "All four beacons are burning! The darkness gathers. The last night comes on night {n} – hold out until then.",
+  "sv": "Alla fyra vårdkasar brinner! Mörkret samlar sig. Den sista natten kommer natt {n} – håll ut till dess.",
+  "filer": [
+   "sim.js:329"
+  ]
+ },
+ {
+  "k": "Back in the game!",
+  "sv": "Tillbaka i spelet!",
+  "filer": [
+   "main.js:225"
+  ]
+ },
+ {
+  "k": "Back to the menu (the game is saved)",
+  "sv": "Till menyn (spelet är sparat)",
+  "filer": [
+   "main.js:67"
+  ]
+ },
+ {
+  "k": "Be friends",
+  "sv": "Bli vänner",
+  "filer": [
+   "main.js:699"
+  ]
+ },
+ {
+  "k": "Beacons",
+  "sv": "Vårdkasar",
+  "filer": [
+   "main.js:65"
+  ]
+ },
+ {
+  "k": "Big backpack",
+  "sv": "Stor ryggsäck",
+  "filer": [
+   "config.js:87",
+   "config.js:125"
+  ]
+ },
+ {
+  "k": "Branches crack in the forest. The Rå is coming.",
+  "sv": "Det knakar i skogen. Rået är på väg.",
+  "filer": [
+   "sim.js:412"
+  ]
+ },
+ {
+  "k": "Build",
+  "sv": "Bygg",
+  "filer": [
+   "main.js:547"
+  ]
+ },
+ {
+  "k": "Build at the workbench",
+  "sv": "Bygg vid arbetsbänken",
+  "filer": [
+   "main.js:418"
+  ]
+ },
+ {
+  "k": "Bundle of wood",
+  "sv": "Vedbörda",
+  "filer": [
+   "config.js:91"
+  ]
+ },
+ {
+  "k": "Buy silver",
+  "sv": "Köp silver",
+  "filer": [
+   "main.js:70"
+  ]
+ },
+ {
+  "k": "Buy the full game – {pris}",
+  "sv": "Köp hela spelet – {pris}",
+  "filer": [
+   "main.js:579",
+   "main.js:580"
+  ]
+ },
+ {
+  "k": "CODE",
+  "sv": "KOD",
+  "filer": [
+   "main.js:56"
+  ]
+ },
+ {
+  "k": "Carry 20 wood instead of 10.",
+  "sv": "Bär 20 ved i stället för 10.",
+  "filer": [
+   "config.js:87",
+   "config.js:125"
+  ]
+ },
+ {
+  "k": "Chop",
+  "sv": "Hugg",
+  "filer": [
+   "main.js:389"
+  ]
+ },
+ {
+  "k": "Chop trees and put the wood on the fire.",
+  "sv": "Hugg träd och lägg veden på elden.",
+  "filer": [
+   "main.js:248"
+  ]
+ },
+ {
+  "k": "Chops trees twice as fast.",
+  "sv": "Fäller träd dubbelt så fort.",
+  "filer": [
+   "config.js:88",
+   "config.js:126"
+  ]
+ },
+ {
+  "k": "Close",
+  "sv": "Stäng",
+  "filer": [
+   "main.js:63"
+  ]
+ },
+ {
+  "k": "Code: {kod}",
+  "sv": "Kod: {kod}",
+  "filer": [
+   "main.js:244"
+  ]
+ },
+ {
+  "k": "Code: {kod} · players: {n}",
+  "sv": "Kod: {kod} · spelare: {n}",
+  "filer": [
+   "main.js:455"
+  ]
+ },
+ {
+  "k": "Collect scrap",
+  "sv": "Samla skrot",
+  "filer": [
+   "main.js:390"
+  ]
+ },
+ {
+  "k": "Connecting …",
+  "sv": "Kopplar upp …",
+  "filer": [
+   "main.js:136"
+  ]
+ },
+ {
+  "k": "Continue day {n}",
+  "sv": "Fortsätt dag {n}",
+  "filer": [
+   "main.js:115"
+  ]
+ },
+ {
+  "k": "Continue night {n}",
+  "sv": "Fortsätt natt {n}",
+  "filer": [
+   "main.js:115"
+  ]
+ },
+ {
+  "k": "Copy",
+  "sv": "Kopiera",
+  "filer": [
+   "main.js:76"
+  ]
+ },
+ {
+  "k": "Could not connect. Try another network if trying again does not help.",
+  "sv": "Det gick inte att koppla upp. Prova ett annat nät om det inte hjälper att försöka igen.",
+  "filer": [
+   "main.js:143"
+  ]
+ },
+ {
+  "k": "Could not invite right now.",
+  "sv": "Det gick inte att bjuda in just nu.",
+  "filer": [
+   "main.js:707"
+  ]
+ },
+ {
+  "k": "Could not load the game: {fel}",
+  "sv": "Kunde inte ladda spelet: {fel}",
+  "filer": [
+   "main.js:749"
+  ]
+ },
+ {
+  "k": "Could not open a game. Is there an internet connection?",
+  "sv": "Det gick inte att öppna ett spel. Finns det internet?",
+  "filer": [
+   "main.js:128"
+  ]
+ },
+ {
+  "k": "Could not open a game. Try again.",
+  "sv": "Det gick inte att öppna ett spel. Försök igen.",
+  "filer": [
+   "main.js:130"
+  ]
+ },
+ {
+  "k": "Could not reach the player who started the game. Ask them to start again and join with the new code – your things are kept by the host.",
+  "sv": "Det gick inte att få kontakt med den som startade spelet. Be hen starta igen och gå med med den nya koden – dina saker finns kvar hos värden.",
+  "filer": [
+   "main.js:165"
+  ]
+ },
+ {
+  "k": "Could not restore right now. Try again in a moment.",
+  "sv": "Det gick inte att återställa just nu. Försök igen om en stund.",
+  "filer": [
+   "kop.js:130"
+  ]
+ },
+ {
+  "k": "Dawn. Day {n}.",
+  "sv": "Gryning. Dag {n}.",
+  "filer": [
+   "sim.js:282"
+  ]
+ },
+ {
+  "k": "Dawn. Day {n}. Tonight the last night comes.",
+  "sv": "Gryning. Dag {n}. I natt kommer den sista natten.",
+  "filer": [
+   "sim.js:280"
+  ]
+ },
+ {
+  "k": "Dawn. You have survived {n} nights!",
+  "sv": "Gryning. Ni har klarat {n} nätter!",
+  "filer": [
+   "sim.js:281"
+  ]
+ },
+ {
+  "k": "Do you hear that? Something is moving in the forest …",
+  "sv": "Hör du? Något går i skogen …",
+  "filer": [
+   "sim.js:412"
+  ]
+ },
+ {
+  "k": "Ember sword",
+  "sv": "Glödsvärd",
+  "filer": [
+   "config.js:129"
+  ]
+ },
+ {
+  "k": "Everything you bought is already here.",
+  "sv": "Allt du köpt finns redan här.",
+  "filer": [
+   "kop.js:128"
+  ]
+ },
+ {
+  "k": "Food pouch",
+  "sv": "Matsäck",
+  "filer": [
+   "config.js:92"
+  ]
+ },
+ {
+  "k": "Forged in the great fire. Hits five times as hard.",
+  "sv": "Smitt i den stora elden. Fem gånger så hårda slag.",
+  "filer": [
+   "config.js:129"
+  ]
+ },
+ {
+  "k": "Found in a treasure chest",
+  "sv": "Hittad i en skattkista",
+  "filer": [
+   "main.js:560"
+  ]
+ },
+ {
+  "k": "Free up to and including night {n}. One purchase unlocks the rest of the forest, also for those you play with in your room.",
+  "sv": "Gratis till och med natt {n}. Ett köp låser upp resten av skogen, också för dem du spelar med i ditt rum.",
+  "filer": [
+   "main.js:639"
+  ]
+ },
+ {
+  "k": "Friends",
+  "sv": "Vänner",
+  "filer": [
+   "main.js:61",
+   "main.js:74"
+  ]
+ },
+ {
+  "k": "Friends are in the app.",
+  "sv": "Vänner finns i appen.",
+  "filer": [
+   "main.js:653"
+  ]
+ },
+ {
+  "k": "Full game: nights 16–{m}",
+  "sv": "Hela spelet: natt 16–{m}",
+  "filer": [
+   "main.js:638"
+  ]
+ },
+ {
+  "k": "Give the fire {n} × fire spirit",
+  "sv": "Ge elden {n} × eldsjäl",
+  "filer": [
+   "main.js:413"
+  ]
+ },
+ {
+  "k": "Give the fire {n} × fire spirit and {m} wood",
+  "sv": "Ge elden {n} × eldsjäl och {m} ved",
+  "filer": [
+   "main.js:413"
+  ]
+ },
+ {
+  "k": "Goblin",
+  "sv": "Vätte",
+  "filer": [
+   "config.js:106"
+  ]
+ },
+ {
+  "k": "Hard",
+  "sv": "Svår",
+  "filer": [
+   "config.js:14"
+  ]
+ },
+ {
+  "k": "Hits the creatures of the forest three times as hard.",
+  "sv": "Tre gånger så hårda slag mot skogens väsen.",
+  "filer": [
+   "config.js:127"
+  ]
+ },
+ {
+  "k": "Hits three times as hard.",
+  "sv": "Tre gånger så hårda slag.",
+  "filer": [
+   "config.js:89"
+  ]
+ },
+ {
+  "k": "Host a game together",
+  "sv": "Starta spel ihop",
+  "filer": [
+   "main.js:55"
+  ]
+ },
+ {
+  "k": "Invitation sent to {namn}.",
+  "sv": "Inbjudan skickad till {namn}.",
+  "filer": [
+   "main.js:707"
+  ]
+ },
+ {
+  "k": "Invitation sent!",
+  "sv": "Inbjudan skickad!",
+  "filer": [
+   "main.js:247"
+  ]
+ },
+ {
+  "k": "Invite",
+  "sv": "Bjud in",
+  "filer": [
+   "main.js:706"
+  ]
+ },
+ {
+  "k": "It is already in your pack.",
+  "sv": "Den ligger redan i packningen.",
+  "filer": [
+   "kop.js:52"
+  ]
+ },
+ {
+  "k": "Join",
+  "sv": "Gå med",
+  "filer": [
+   "main.js:57",
+   "main.js:705",
+   "main.js:723"
+  ]
+ },
+ {
+  "k": "Keep the fire alive. Survive the night. Light the four beacons.",
+  "sv": "Håll elden vid liv. Överlev natten. Tänd de fyra vårdkasarna.",
+  "filer": [
+   "main.js:49"
+  ]
+ },
+ {
+  "k": "Keys: WASD or arrows to walk · space or click to use · F to eat",
+  "sv": "Tangenter: WASD eller pilar för att gå · mellanslag eller klick för att använda · F för att äta",
+  "filer": [
+   "main.js:58"
+  ]
+ },
+ {
+  "k": "Leather armour",
+  "sv": "Läderrustning",
+  "filer": [
+   "config.js:90",
+   "config.js:128"
+  ]
+ },
+ {
+  "k": "Level {n}",
+  "sv": "Nivå {n}",
+  "filer": [
+   "main.js:447"
+  ]
+ },
+ {
+  "k": "Lies in a treasure chest by a burial mound out in the forest. Goblins guard it.",
+  "sv": "Ligger i en skattkista vid en gravhög ute i skogen. Vättar vaktar den.",
+  "filer": [
+   "main.js:559"
+  ]
+ },
+ {
+  "k": "Light the four beacons far out in the forest. The arrows show the way.",
+  "sv": "Tänd de fyra vårdkasarna långt ute i skogen. Pilarna visar vägen.",
+  "filer": [
+   "main.js:249"
+  ]
+ },
+ {
+  "k": "Lights up the dark from the first night.",
+  "sv": "Lyser i mörkret från första natten.",
+  "filer": [
+   "config.js:86"
+  ]
+ },
+ {
+  "k": "Lights up the dark. Shadows hesitate, and the Rå usually turns when it sees the flame.",
+  "sv": "Lyser i mörkret. Skuggorna tvekar, och Rået vänder oftast när det ser lågan.",
+  "filer": [
+   "config.js:124"
+  ]
+ },
+ {
+  "k": "Loading the forest …",
+  "sv": "Laddar skogen …",
+  "filer": [
+   "main.js:51"
+  ]
+ },
+ {
+  "k": "Lost contact with the host. Trying again …",
+  "sv": "Tappade kontakten med värden. Försöker igen …",
+  "filer": [
+   "main.js:470"
+  ]
+ },
+ {
+  "k": "Needs fire level {n}",
+  "sv": "Kräver eld nivå {n}",
+  "filer": [
+   "main.js:544"
+  ]
+ },
+ {
+  "k": "New game",
+  "sv": "Nytt spel",
+  "filer": [
+   "main.js:50"
+  ]
+ },
+ {
+  "k": "Night {n} is over and the darkness has withdrawn. The campfire burns on.",
+  "sv": "Natt {n} är över och mörkret har dragit sig undan. Lägerelden brinner vidare.",
+  "filer": [
+   "main.js:310"
+  ]
+ },
+ {
+  "k": "Night {n}. Stay in the light.",
+  "sv": "Natt {n}. Håll dig i ljuset.",
+  "filer": [
+   "sim.js:273"
+  ]
+ },
+ {
+  "k": "Nightmare",
+  "sv": "Mardröm",
+  "filer": [
+   "config.js:15"
+  ]
+ },
+ {
+  "k": "No",
+  "sv": "Nej",
+  "filer": [
+   "main.js:692"
+  ]
+ },
+ {
+  "k": "No contact with the server.",
+  "sv": "Ingen kontakt med servern.",
+  "filer": [
+   "main.js:667"
+  ]
+ },
+ {
+  "k": "No contact with the server. Is there an internet connection?",
+  "sv": "Ingen kontakt med servern. Finns det internet?",
+  "filer": [
+   "main.js:654"
+  ]
+ },
+ {
+  "k": "No friends yet. Give your code to a friend, or type theirs above.",
+  "sv": "Inga vänner än. Ge din kod till en vän, eller skriv in hens kod ovan.",
+  "filer": [
+   "main.js:713"
+  ]
+ },
+ {
+  "k": "No game found with that code.",
+  "sv": "Hittar inget spel med den koden.",
+  "filer": [
+   "main.js:143"
+  ]
+ },
+ {
+  "k": "No player found with that code.",
+  "sv": "Hittar ingen spelare med den koden.",
+  "filer": [
+   "main.js:669"
+  ]
+ },
+ {
+  "k": "Normal",
+  "sv": "Normal",
+  "filer": [
+   "config.js:13"
+  ]
+ },
+ {
+  "k": "Open the chest",
+  "sv": "Öppna kistan",
+  "filer": [
+   "main.js:390"
+  ]
+ },
+ {
+  "k": "Open the treasure chest",
+  "sv": "Öppna skattkistan",
+  "filer": [
+   "main.js:389"
+  ]
+ },
+ {
+  "k": "Opening a game …",
+  "sv": "Öppnar ett spel …",
+  "filer": [
+   "main.js:124"
+  ]
+ },
+ {
+  "k": "Pack for your next game",
+  "sv": "Packa inför nästa spel",
+  "filer": [
+   "main.js:69"
+  ]
+ },
+ {
+  "k": "Pack: {saker}",
+  "sv": "Packning: {saker}",
+  "filer": [
+   "main.js:597"
+  ]
+ },
+ {
+  "k": "Phone",
+  "sv": "Telefonens",
+  "filer": [
+   "main.js:81"
+  ]
+ },
+ {
+  "k": "Pick berries",
+  "sv": "Plocka bär",
+  "filer": [
+   "main.js:389"
+  ]
+ },
+ {
+  "k": "Pick mushrooms",
+  "sv": "Plocka svamp",
+  "filer": [
+   "main.js:390"
+  ]
+ },
+ {
+  "k": "Play again",
+  "sv": "Spela igen",
+  "filer": [
+   "main.js:64"
+  ]
+ },
+ {
+  "k": "Play alone",
+  "sv": "Spela ensam",
+  "filer": [
+   "main.js:54"
+  ]
+ },
+ {
+  "k": "Play {spel} with me! Room code: {kod}",
+  "sv": "Spela {spel} med mig! Rumskod: {kod}",
+  "filer": [
+   "main.js:673"
+  ]
+ },
+ {
+  "k": "Purchases are in the iPhone app.",
+  "sv": "Köpen finns i iPhone-appen.",
+  "filer": [
+   "kop.js:101",
+   "kop.js:122"
+  ]
+ },
+ {
+  "k": "Put wood in the beacon ({n}/{m})",
+  "sv": "Lägg ved i vårdkasen ({n}/{m})",
+  "filer": [
+   "main.js:422"
+  ]
+ },
+ {
+  "k": "Put {n} wood on the fire",
+  "sv": "Lägg {n} ved på elden",
+  "filer": [
+   "main.js:415"
+  ]
+ },
+ {
+  "k": "Raiders! They are coming from {hall}. They are not afraid of the light – defend the fire!",
+  "sv": "Rövare! De kommer från {hall}. De är inte rädda för ljuset – försvara elden!",
+  "filer": [
+   "sim.js:426"
+  ]
+ },
+ {
+  "k": "Remove {namn} as a friend?",
+  "sv": "Ta bort {namn} som vän?",
+  "filer": [
+   "main.js:710"
+  ]
+ },
+ {
+  "k": "Request sent to {namn}.",
+  "sv": "Förfrågan skickad till {namn}.",
+  "filer": [
+   "main.js:668",
+   "main.js:699"
+  ]
+ },
+ {
+  "k": "Restore purchases",
+  "sv": "Återställ köp",
+  "filer": [
+   "main.js:66",
+   "main.js:72"
+  ]
+ },
+ {
+  "k": "Sharp axe",
+  "sv": "Vass yxa",
+  "filer": [
+   "config.js:88",
+   "config.js:126"
+  ]
+ },
+ {
+  "k": "Shines further than the torch. Shadows and the Rå keep their distance.",
+  "sv": "Lyser längre än facklan. Skuggor och Rået vågar inte nära.",
+  "filer": [
+   "config.js:114"
+  ]
+ },
+ {
+  "k": "Shop",
+  "sv": "Butik",
+  "filer": [
+   "main.js:60"
+  ]
+ },
+ {
+  "k": "Silver buys starting gear in the shop. You also earn silver for every night you survive.",
+  "sv": "Silver köper startsaker i butiken. Du tjänar också silver varje natt du klarar.",
+  "filer": [
+   "kop.js:144"
+  ]
+ },
+ {
+  "k": "Spear",
+  "sv": "Spjut",
+  "filer": [
+   "config.js:89",
+   "config.js:127"
+  ]
+ },
+ {
+  "k": "Start with a full pack of wood.",
+  "sv": "Börja med full ryggsäck ved.",
+  "filer": [
+   "config.js:91"
+  ]
+ },
+ {
+  "k": "Start with four extra food.",
+  "sv": "Börja med fyra mat extra.",
+  "filer": [
+   "config.js:92"
+  ]
+ },
+ {
+  "k": "Strike!",
+  "sv": "Slå!",
+  "filer": [
+   "main.js:404"
+  ]
+ },
+ {
+  "k": "The Amber Amulet",
+  "sv": "Bärnstensamuletten",
+  "filer": [
+   "config.js:117"
+  ]
+ },
+ {
+  "k": "The Chain Mail",
+  "sv": "Ringbrynjan",
+  "filer": [
+   "config.js:115"
+  ]
+ },
+ {
+  "k": "The Goblin King",
+  "sv": "Vättekungen",
+  "filer": [
+   "config.js:109"
+  ]
+ },
+ {
+  "k": "The Lantern",
+  "sv": "Lyktan",
+  "filer": [
+   "config.js:114"
+  ]
+ },
+ {
+  "k": "The Rå Mother",
+  "sv": "Råmodern",
+  "filer": [
+   "config.js:110"
+  ]
+ },
+ {
+  "k": "The Shadow Prince",
+  "sv": "Skuggfursten",
+  "filer": [
+   "config.js:111"
+  ]
+ },
+ {
+  "k": "The Stone Troll",
+  "sv": "Stentrollet",
+  "filer": [
+   "config.js:108"
+  ]
+ },
+ {
+  "k": "The Wind Boots",
+  "sv": "Vindkängorna",
+  "filer": [
+   "config.js:116"
+  ]
+ },
+ {
+  "k": "The beacon needs wood ({n}/{m})",
+  "sv": "Vårdkasen behöver ved ({n}/{m})",
+  "filer": [
+   "main.js:423"
+  ]
+ },
+ {
+  "k": "The campfire must be level {n} before the next beacon can be lit.",
+  "sv": "Lägerelden måste vara nivå {n} innan nästa vårdkase kan tändas.",
+  "filer": [
+   "sim.js:157"
+  ]
+ },
+ {
+  "k": "The code is copied.",
+  "sv": "Koden är kopierad.",
+  "filer": [
+   "main.js:662"
+  ]
+ },
+ {
+  "k": "The darkness took the camp on night {n}. Try again – keep the fire alive and stay in the light.",
+  "sv": "Mörkret tog lägret natt {n}. Försök igen – håll elden vid liv och stanna i ljuset.",
+  "filer": [
+   "main.js:311"
+  ]
+ },
+ {
+  "k": "The fire grows! Level 2: a bigger fireplace. New item at the workbench.",
+  "sv": "Elden växer! Nivå 2: en större eldstad. Ny sak vid arbetsbänken.",
+  "filer": [
+   "sim.js:230"
+  ]
+ },
+ {
+  "k": "The fire grows! Level 3: a stone hearth. New items at the workbench.",
+  "sv": "Elden växer! Nivå 3: en härd av sten. Nya saker vid arbetsbänken.",
+  "filer": [
+   "sim.js:231"
+  ]
+ },
+ {
+  "k": "The fire grows! Level 4: standing stones around the fire.",
+  "sv": "Elden växer! Nivå 4: resta stenar runt elden.",
+  "filer": [
+   "sim.js:232"
+  ]
+ },
+ {
+  "k": "The fire grows! Level 5: a great bonfire with glowing runes.",
+  "sv": "Elden växer! Nivå 5: ett stort bål med glödande runor.",
+  "filer": [
+   "sim.js:233"
+  ]
+ },
+ {
+  "k": "The fire has gone out! Add wood.",
+  "sv": "Elden har slocknat! Lägg på ved.",
+  "filer": [
+   "sim.js:289"
+  ]
+ },
+ {
+  "k": "The fire is burning. Fetch more wood before it dies down.",
+  "sv": "Elden brinner. Hämta mer ved innan den falnar.",
+  "filer": [
+   "main.js:416"
+  ]
+ },
+ {
+  "k": "The fire is out! Fetch wood.",
+  "sv": "Elden är släckt! Hämta ved.",
+  "filer": [
+   "main.js:416"
+  ]
+ },
+ {
+  "k": "The fire must be level {n} first.",
+  "sv": "Elden måste vara nivå {n} först.",
+  "filer": [
+   "sim.js:134"
+  ]
+ },
+ {
+  "k": "The fire went out",
+  "sv": "Elden slocknade",
+  "filer": [
+   "main.js:311"
+  ]
+ },
+ {
+  "k": "The fire woke you. It cost some of its glow.",
+  "sv": "Elden väckte dig. Det kostade lite av glöden.",
+  "filer": [
+   "sim.js:301"
+  ]
+ },
+ {
+  "k": "The free part ends here. With the full game the forest goes on to night {m}: stronger creatures, more raiders and the last night. The game is saved – you continue from here after buying.",
+  "sv": "Gratisdelen slutar här. Med hela spelet fortsätter skogen till natt {m}: starkare väsen, fler rövare och den sista natten. Spelet är sparat – du fortsätter här efter köpet.",
+  "filer": [
+   "main.js:574"
+  ]
+ },
+ {
+  "k": "The full game is a one-time purchase that follows your Apple ID. Silver is consumable and saved on this phone. No subscriptions.",
+  "sv": "Hela spelet är ett engångsköp som följer ditt Apple-konto. Silver förbrukas och sparas i den här telefonen. Inga prenumerationer.",
+  "filer": [
+   "main.js:73"
+  ]
+ },
+ {
+  "k": "The full game is restored.",
+  "sv": "Hela spelet är återställt.",
+  "filer": [
+   "kop.js:128"
+  ]
+ },
+ {
+  "k": "The full game is unlocked – thank you! Nights 16 to 99 await.",
+  "sv": "Hela spelet är upplåst – tack! Nu väntar natt 16 till 99.",
+  "filer": [
+   "kop.js:108"
+  ]
+ },
+ {
+  "k": "The game is full (six players).",
+  "sv": "Spelet är fullt (sex spelare).",
+  "filer": [
+   "main.js:217"
+  ]
+ },
+ {
+  "k": "The host disappeared",
+  "sv": "Värden försvann",
+  "filer": [
+   "main.js:165"
+  ]
+ },
+ {
+  "k": "The host has the free part, which ends after night {n}. The game continues when the host buys the full game. Anyone with the full game can also host their own room.",
+  "sv": "Värden har gratisdelen, som slutar efter natt {n}. Spelet fortsätter när värden köper hela spelet. Den som har hela spelet kan också starta ett eget rum.",
+  "filer": [
+   "main.js:575"
+  ]
+ },
+ {
+  "k": "The last night. Keep the fire alive until dawn!",
+  "sv": "Den sista natten. Håll elden vid liv till gryningen!",
+  "filer": [
+   "sim.js:272"
+  ]
+ },
+ {
+  "k": "The link is copied.",
+  "sv": "Länken är kopierad.",
+  "filer": [
+   "main.js:674"
+  ]
+ },
+ {
+  "k": "The purchase did not go through. Try again in a moment.",
+  "sv": "Köpet gick inte igenom. Försök igen om en stund.",
+  "filer": [
+   "kop.js:115"
+  ]
+ },
+ {
+  "k": "The purchase is waiting for approval.",
+  "sv": "Köpet väntar på att bli godkänt.",
+  "filer": [
+   "kop.js:113"
+  ]
+ },
+ {
+  "k": "The raiders are putting out the fire! Hurry back!",
+  "sv": "Rövarna släcker elden! Skynda tillbaka!",
+  "filer": [
+   "sim.js:527"
+  ]
+ },
+ {
+  "k": "The shop",
+  "sv": "Butiken",
+  "filer": [
+   "main.js:68"
+  ]
+ },
+ {
+  "k": "The workbench",
+  "sv": "Arbetsbänken",
+  "filer": [
+   "main.js:62"
+  ]
+ },
+ {
+  "k": "Torch",
+  "sv": "Fackla",
+  "filer": [
+   "config.js:86",
+   "config.js:124"
+  ]
+ },
+ {
+  "k": "Troll",
+  "sv": "Troll",
+  "filer": [
+   "config.js:107"
+  ]
+ },
+ {
+  "k": "Type the four letters of the code.",
+  "sv": "Skriv de fyra bokstäverna i koden.",
+  "filer": [
+   "main.js:135"
+  ]
+ },
+ {
+  "k": "Unknown treasure",
+  "sv": "Okänd skatt",
+  "filer": [
+   "main.js:558"
+  ]
+ },
+ {
+  "k": "Waiting for the host …",
+  "sv": "Väntar på värden …",
+  "filer": [
+   "main.js:470"
+  ]
+ },
+ {
+  "k": "Wanderer",
+  "sv": "Vandrare",
+  "filer": [
+   "main.js:98"
+  ]
+ },
+ {
+  "k": "When night falls: stay in the light of the fire.",
+  "sv": "När natten kommer: stanna i eldens ljus.",
+  "filer": [
+   "main.js:250"
+  ]
+ },
+ {
+  "k": "Yes",
+  "sv": "Ja",
+  "filer": [
+   "main.js:692"
+  ]
+ },
+ {
+  "k": "You already own that.",
+  "sv": "Det köpet har du redan.",
+  "filer": [
+   "kop.js:110"
+  ]
+ },
+ {
+  "k": "You are friends now: {namn}",
+  "sv": "Ni är vänner nu: {namn}",
+  "filer": [
+   "main.js:668"
+  ]
+ },
+ {
+  "k": "You built: {sak}.",
+  "sv": "Du byggde: {sak}.",
+  "filer": [
+   "sim.js:139"
+  ]
+ },
+ {
+  "k": "You cannot carry more food.",
+  "sv": "Du kan inte bära mer mat.",
+  "filer": [
+   "sim.js:197",
+   "sim.js:200"
+  ]
+ },
+ {
+  "k": "You do not have enough silver.",
+  "sv": "Du har inte silver nog.",
+  "filer": [
+   "kop.js:53"
+  ]
+ },
+ {
+  "k": "You do not have everything you need.",
+  "sv": "Du har inte allt som behövs.",
+  "filer": [
+   "sim.js:135"
+  ]
+ },
+ {
+  "k": "You dropped {n} wood and {m} scrap when you fell.",
+  "sv": "Du tappade {n} ved och {m} skrot när du föll.",
+  "filer": [
+   "sim.js:359"
+  ]
+ },
+ {
+  "k": "You fell in the dark, and the fire is out. Someone must light it.",
+  "sv": "Du föll i mörkret, och elden är släckt. Någon måste tända den.",
+  "filer": [
+   "main.js:471"
+  ]
+ },
+ {
+  "k": "You fell in the dark. The fire wakes you in {n} …",
+  "sv": "Du föll i mörkret. Elden väcker dig om {n} …",
+  "filer": [
+   "main.js:471"
+  ]
+ },
+ {
+  "k": "You have it",
+  "sv": "Du har den",
+  "filer": [
+   "main.js:543"
+  ]
+ },
+ {
+  "k": "You have survived {n} nights!",
+  "sv": "Ni har klarat {n} nätter!",
+  "filer": [
+   "main.js:572"
+  ]
+ },
+ {
+  "k": "You heal even in the dark.",
+  "sv": "Du läker även i mörkret.",
+  "filer": [
+   "config.js:117"
+  ]
+ },
+ {
+  "k": "You run 20% faster.",
+  "sv": "Du springer 20 % fortare.",
+  "filer": [
+   "config.js:116"
+  ]
+ },
+ {
+  "k": "You survived the last night!",
+  "sv": "Ni klarade den sista natten!",
+  "filer": [
+   "main.js:310"
+  ]
+ },
+ {
+  "k": "You take 20% less damage.",
+  "sv": "Du tar 20 % mindre skada.",
+  "filer": [
+   "config.js:90",
+   "config.js:128"
+  ]
+ },
+ {
+  "k": "You take 40% less damage.",
+  "sv": "Du tar 40 % mindre skada.",
+  "filer": [
+   "config.js:115"
+  ]
+ },
+ {
+  "k": "Your backpack is full. Leave the wood at the fire.",
+  "sv": "Ryggsäcken är full. Lämna veden vid elden.",
+  "filer": [
+   "sim.js:189"
+  ]
+ },
+ {
+  "k": "Your friend code:",
+  "sv": "Din vänkod:",
+  "filer": [
+   "main.js:75"
+  ]
+ },
+ {
+  "k": "Your name",
+  "sv": "Ditt namn",
+  "filer": [
+   "main.js:52"
+  ]
+ },
+ {
+  "k": "Your pack is here: {saker}",
+  "sv": "Din packning är med: {saker}",
+  "filer": [
+   "main.js:277"
+  ]
+ },
+ {
+  "k": "in your room",
+  "sv": "i ditt rum",
+  "filer": [
+   "main.js:698"
+  ]
+ },
+ {
+  "k": "max",
+  "sv": "max",
+  "filer": [
+   "main.js:450"
+  ]
+ },
+ {
+  "k": "online now",
+  "sv": "inne nu",
+  "filer": [
+   "main.js:703"
+  ]
+ },
+ {
+  "k": "playing in room {kod}",
+  "sv": "spelar i rum {kod}",
+  "filer": [
+   "main.js:703"
+  ]
+ },
+ {
+  "k": "space",
+  "sv": "mellanslag",
+  "filer": [
+   "main.js:460"
+  ]
+ },
+ {
+  "k": "the east",
+  "sv": "öster",
+  "filer": [
+   "sim.js:10"
+  ]
+ },
+ {
+  "k": "the north",
+  "sv": "norr",
+  "filer": [
+   "sim.js:11"
+  ]
+ },
+ {
+  "k": "the north-east",
+  "sv": "nordost",
+  "filer": [
+   "sim.js:11"
+  ]
+ },
+ {
+  "k": "the north-west",
+  "sv": "nordväst",
+  "filer": [
+   "sim.js:11"
+  ]
+ },
+ {
+  "k": "the south",
+  "sv": "söder",
+  "filer": [
+   "sim.js:10"
+  ]
+ },
+ {
+  "k": "the south-east",
+  "sv": "sydost",
+  "filer": [
+   "sim.js:10"
+  ]
+ },
+ {
+  "k": "the south-west",
+  "sv": "sydväst",
+  "filer": [
+   "sim.js:10"
+  ]
+ },
+ {
+  "k": "the west",
+  "sv": "väster",
+  "filer": [
+   "sim.js:10"
+  ]
+ },
+ {
+  "k": "version {v}",
+  "sv": "version {v}",
+  "filer": [
+   "main.js:59"
+  ]
+ },
+ {
+  "k": "waiting for an answer",
+  "sv": "väntar på svar",
+  "filer": [
+   "main.js:703"
+  ]
+ },
+ {
+  "k": "wants to be your friend",
+  "sv": "vill bli din vän",
+  "filer": [
+   "main.js:691"
+  ]
+ },
+ {
+  "k": "{namn} defeated {boss}! Carry the fire spirit to the campfire.",
+  "sv": "{namn} fällde {boss}! Bär eldsjälen till lägerelden.",
+  "filer": [
+   "sim.js:668"
+  ]
+ },
+ {
+  "k": "{namn} fell in the dark.",
+  "sv": "{namn} föll i mörkret.",
+  "filer": [
+   "sim.js:358"
+  ]
+ },
+ {
+  "k": "{namn} flies into a rage!",
+  "sv": "{namn} blir rasande!",
+  "filer": [
+   "sim.js:448"
+  ]
+ },
+ {
+  "k": "{namn} found {sak}! {text}",
+  "sv": "{namn} hittade {sak}! {text}",
+  "filer": [
+   "sim.js:210"
+  ]
+ },
+ {
+  "k": "{namn} gave the fire {n} × fire spirit! The fire flares up.",
+  "sv": "{namn} gav elden {n} × eldsjäl! Elden flammar upp.",
+  "filer": [
+   "sim.js:150"
+  ]
+ },
+ {
+  "k": "{namn} invites you to room {kod} – open Friends.",
+  "sv": "{namn} bjuder in dig till rum {kod} – öppna Vänner.",
+  "filer": [
+   "main.js:720"
+  ]
+ },
+ {
+  "k": "{namn} left the game.",
+  "sv": "{namn} lämnade spelet.",
+  "filer": [
+   "main.js:195"
+  ]
+ },
+ {
+  "k": "{n}/{m} wood",
+  "sv": "{n}/{m} ved",
+  "filer": [
+   "main.js:450"
+  ]
+ },
+ {
+  "k": "{n}/{m} wood in the beacon",
+  "sv": "{n}/{m} ved i vårdkasen",
+  "filer": [
+   "sim.js:170"
+  ]
+ },
+ {
+  "k": "{sak} is packed for your next game.",
+  "sv": "{sak} ligger i packningen till nästa spel.",
+  "filer": [
+   "kop.js:55"
+  ]
+ },
+ {
+  "k": "☀️ Day {n}",
+  "sv": "☀️ Dag {n}",
+  "filer": [
+   "main.js:437"
+  ]
+ },
+ {
+  "k": "⚠️ {namn} has seen you!",
+  "sv": "⚠️ {namn} har sett dig!",
+  "filer": [
+   "main.js:285"
+  ]
+ },
+ {
+  "k": "✓ Packed",
+  "sv": "✓ Packad",
+  "filer": [
+   "main.js:615"
+  ]
+ },
+ {
+  "k": "✓ You own the full game",
+  "sv": "✓ Hela spelet är ditt",
+  "filer": [
+   "main.js:638"
+  ]
+ },
+ {
+  "k": "🌙 Night {n}/{m}",
+  "sv": "🌙 Natt {n}/{m}",
+  "filer": [
+   "main.js:437"
+  ]
+ },
+ {
+  "k": "🔔 Turn on notifications so friends can invite you",
+  "sv": "🔔 Slå på notiser, så att vänner kan bjuda in dig",
+  "filer": [
+   "main.js:78"
+  ]
+ },
+ {
+  "k": "🔥 The last night",
+  "sv": "🔥 Sista natten",
+  "filer": [
+   "main.js:436"
+  ]
+ },
+ {
+  "k": "🔥 {namn} invites you (room {kod})",
+  "sv": "🔥 {namn} bjuder in dig (rum {kod})",
+  "filer": [
+   "main.js:722"
+  ]
+ }
+]
