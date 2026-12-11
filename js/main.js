@@ -16,6 +16,18 @@ import * as Van from './vanner.js';
 import * as Fr from './framsteg.js';
 import * as Notis from './notiser.js';
 
+// Statistiken (js/stats8.js, laddad i index.html): anonym mätning till stats.8bitcat.io – ett slumpat id, dagarna appen
+// används och händelserna. befintlig = det fanns sparad data från före statistiken (räknas inte som ny installation).
+// Händelserna: spel_start (nytt spel), intro_klar (elden nivå 2 i det första spelet = första målet), forsta_vinst (den
+// första överlevda natten), natt3_klar (natt 3 överlevd första gången), del1_klar (Vårdkasarna klara), betalvagg
+// (betalrutan efter natt 15), notis_ja/notis_nej/notis_oppnad (notiser.js, vanner.js), kop (kop.js).
+const st = n => { try { window.stats8?.h(n); } catch (e) { /* utan statistiken */ } };
+try {
+  let befintlig = false;
+  for (let i = 0; i < localStorage.length; i++) if ((localStorage.key(i) || '').startsWith('eldvakt_')) befintlig = true;
+  window.stats8?.start('last-fire', { version: VERSION, befintlig });
+} catch (e) { /* privat läge */ }
+
 const $ = id => document.getElementById(id);
 const LS = 'eldvakt_';
 const lsGet = k => { try { return localStorage.getItem(LS + k); } catch (e) { return null; } };
@@ -459,6 +471,7 @@ function begin(fresh) {
   if (G.mode !== 'solo') { Van.sattRum(G.code); Van.uppdatera(); }
   if (G.pendingInvite && G.code) { const k = G.pendingInvite; G.pendingInvite = null; Van.bjud(k, G.code).then(r => r?.ok && toast(t('Inbjudan skickad!', 'Invitation sent!'))); }
   Fr.add('games');
+  if (fresh) st('spel_start');
   // delen man är på, som ett kort över skärmen; i ett nytt spel sedan de första tipsen
   setTimeout(() => showChapter(G.S.ch || 0, !fresh), 700);
   if (fresh) {
@@ -512,12 +525,12 @@ function handleEvent(ev) {
     case 'gain': floater(evText(ev)); sfx.pick(); break;
     case 'silver': Kop.laggTillSilver(ev.n); floater(`+${ev.n} 🪙`); if (ev.why !== 'dawn') sfx.coins(); break;
     case 'kit': Kop.anvandKit(ev.used || []); toast(t('Din packning är med: {saker}', 'Your pack is here: {saker}', { saker: (ev.used || []).map(id => SHOP.find(s => s.id === id)?.icon || '').join(' ') })); break;
-    case 'paywall': showPay(ev.on); break;
+    case 'paywall': showPay(ev.on); if (ev.on) st('betalvagg'); break;
     case 'hit': gfx.shake(ev.id); near(G.world.objs[ev.id], 30) && (G.world.objs[ev.id].kind === 'scrap' ? sfx.clank() : sfx.chop()); break;
     case 'gone': { const o = G.world.objs[ev.id]; gfx.setGone(ev.id, true); if (o.kind === 'tree' && near(o, 30)) sfx.fall(); break; }
     case 'back': gfx.setGone(ev.id, false); break;
     case 'feed': sfx.feed(); if (mine && !ev.soul) Fr.add('wood', ev.n); break;
-    case 'lvl': sfx.lvl(); gfx.fireBurst(); break;
+    case 'lvl': sfx.lvl(); gfx.fireBurst(); if (ev.lvl === 2 && Fr.stat('games') <= 1) st('intro_klar'); break;
     case 'treasure': sfx.chest(); if (mine) { Fr.add('treasures'); renderCraft(); } break;
     case 'boss': toast(t('⚠️ {namn} har sett dig!', '⚠️ {namn} has seen you!', { namn: t(GUARD[ev.type]?.name || '') })); sfx.roar(); break;
     case 'raid': sfx.horn(); break;
@@ -546,7 +559,7 @@ function handleEvent(ev) {
       break;
     }
     // 0.7.0
-    case 'chapter': Fr.max('chapters', ev.ch); Fr.add('chTotal'); showChapter(ev.ch); break;
+    case 'chapter': Fr.max('chapters', ev.ch); Fr.add('chTotal'); showChapter(ev.ch); if (ev.done === 0) st('del1_klar'); break;
     case 'rune': gfx.setRune(ev.i, true); sfx.quest(); Fr.add('runes'); break;
     case 'rite': if (ev.on) sfx.horn(); break;
     case 'lord': sfx.roar(); setTimeout(() => sfx.horn(), 900); break;
@@ -558,7 +571,10 @@ function handleEvent(ev) {
       break;
     }
     case 'dawn': {
+      const basta = Fr.stat('best');                              // statistiken: första natten och natt 3 första gången
       Fr.add('nights'); Fr.max('best', ev.night); if (ev.n > 1) Fr.add('together');
+      if (Fr.stat('nights') === 1) st('forsta_vinst');
+      if (basta < 3 && ev.night >= 3) st('natt3_klar');
       showDawn(ev);
       if (Fr.stat('nights') >= 1) setTimeout(softAsk, 6500);
       break;

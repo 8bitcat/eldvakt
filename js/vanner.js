@@ -20,6 +20,8 @@ const ls = {
   get() { try { const v = JSON.parse(localStorage.getItem(NYCKEL) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; } },
   set(v) { try { localStorage.setItem(NYCKEL, JSON.stringify(v)); } catch { /* ok */ } },
 };
+// statistiken (js/stats8.js): notis_ja / notis_nej (pushens lov) och notis_oppnad (tryck på en inbjudan)
+const stats = (n) => { try { window.stats8?.h(n); } catch { /* ok */ } };
 const PUSH = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.PushNotifications || null : null; } catch { return null; } };
 const APP = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.App || null : null; } catch { return null; } };
 
@@ -89,7 +91,10 @@ async function registrera(fraga) {
   if (!P || !ls.get()?.vid) return false;
   try {
     let perm = await P.checkPermissions();
-    if (perm.receive !== 'granted' && perm.receive !== 'denied' && fraga) perm = await P.requestPermissions();
+    if (perm.receive !== 'granted' && perm.receive !== 'denied' && fraga) {
+      perm = await P.requestPermissions();
+      stats(perm.receive === 'granted' ? 'notis_ja' : 'notis_nej');   // telefonens fråga visades (samma lov som påminnelserna)
+    }
     if (perm.receive !== 'granted') return false;
     if (!lyssnar) {
       lyssnar = true;
@@ -120,7 +125,7 @@ export async function startaVanner({ namn, oppnaRum }) {
   namnNu = namn;
   const P = PUSH(), A = APP();
   // trycket på notisen: Capacitor sparar händelsen tills någon lyssnar, så den kommer också när notisen startade appen
-  try { P?.addListener('pushNotificationActionPerformed', (h) => { const d = h?.notification?.data || {}; if (d.rum) oppnaRum(String(d.rum), d.id); }); } catch { /* ok */ }
+  try { P?.addListener('pushNotificationActionPerformed', (h) => { stats('notis_oppnad'); const d = h?.notification?.data || {}; if (d.rum) oppnaRum(String(d.rum), d.id); }); } catch { /* ok */ }
   try { A?.addListener('appUrlOpen', ({ url } = {}) => { const m = /rum\/([A-Z]{4})/i.exec(String(url || '')); if (m) oppnaRum(m[1].toUpperCase()); }); } catch { /* ok */ }
   if (!SERVER) return;
   const e = await jag();

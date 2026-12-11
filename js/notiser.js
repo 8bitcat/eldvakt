@@ -9,6 +9,8 @@ import { t } from './sprak.js';
 const ID = [7101, 7102, 7103];
 const LN = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.LocalNotifications || null : null; } catch { return null; } };
 export const finns = () => !!LN();
+// statistiken (js/stats8.js): notis_ja / notis_nej / notis_oppnad
+const stats = (n) => { try { window.stats8?.h(n); } catch { /* ok */ } };
 
 /** 'granted' | 'denied' | 'prompt' | null (ingen app) */
 export async function lage() {
@@ -17,8 +19,15 @@ export async function lage() {
 }
 export async function fraga() {
   const P = LN(); if (!P) return false;
-  try { return (await P.requestPermissions()).display === 'granted'; } catch { return false; }
+  try {
+    const fore = await lage();
+    const ja = (await P.requestPermissions()).display === 'granted';
+    if (fore === 'prompt') stats(ja ? 'notis_ja' : 'notis_nej');   // bara när telefonens fråga faktiskt visades
+    return ja;
+  } catch { return false; }
 }
+// ett tryck på en påminnelse (också när appen startas av trycket): bara statistiken
+try { LN()?.addListener?.('localNotificationActionPerformed', () => stats('notis_oppnad')); } catch { /* äldre bygge */ }
 
 const vid = (dagar, tim, min = 0) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(tim, min, 0, 0); return d; };
 

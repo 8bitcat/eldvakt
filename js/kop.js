@@ -16,6 +16,8 @@ import { t, tt } from './sprak.js';
 import { FULL_GAME, SILVER_PACKS, SHOP } from './config.js';
 
 const NYCKEL = 'eldvakt_kop';       // { v: 1, full: bool, silver: n, kit: [id], tx: [transaktions-id som räknats] }
+// statistiken (js/stats8.js): 'kop' när ett köp blivit klart (inte när köp återställs)
+const stats = (n) => { try { window.stats8?.h(n); } catch { /* ok */ } };
 let L = null;
 function las() {
   if (L) return L;
@@ -105,6 +107,7 @@ export async function kopa(id) {
   try {
     const tx = await P.purchaseProduct({ productIdentifier: prod.sku, productType: 'inapp', quantity: 1, isConsumable: consumable });
     const ny = bokfor(tx);
+    if (ny) stats('kop');
     if (ny?.full) return { ok: true, text: t('Hela spelet är upplåst – tack! Nu väntar natt 16 till 99.', 'The full game is unlocked – thank you! Nights 16 to 99 await.') };
     if (ny?.silver) return { ok: true, text: t('+{n} silver – tack!', '+{n} silver – thank you!', { n: ny.silver }) };
     return { ok: true, text: consumable ? '' : t('Det köpet har du redan.', 'You already own that.') };
@@ -138,7 +141,8 @@ export function startKop(nar) {
   const P = plugg();
   if (!P || startad) return;
   startad = true;
-  try { P.addListener?.('transactionUpdated', (tx) => { const ny = bokfor(tx); if (ny && nar) nar(ny); }); } catch { /* äldre app */ }
+  // (ett köp som godkänns senare räknas i statistiken när det kommer; återställda köp räknas inte)
+  try { P.addListener?.('transactionUpdated', (tx) => { const ny = bokfor(tx); if (ny) stats('kop'); if (ny && nar) nar(ny); }); } catch { /* äldre app */ }
   setTimeout(() => { aterstall({ tyst: true }).catch(() => {}); }, 3000);
 }
 export const PACK_TEXT = tt('Silver köper startsaker i butiken. Du tjänar också silver varje natt du klarar.', 'Silver buys starting gear in the shop. You also earn silver for every night you survive.');
