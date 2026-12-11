@@ -31,19 +31,38 @@ Les ombres chassent en meute et t’encerclent. Les trolls, lents, frappent fort
 ALLUME LES QUATRE FANAUX
 Au fond de la forêt se dressent quatre anciens fanaux, gardés par des gobelins et des trolls. Chaque fanal allumé chasse ses gardiens et éclaire les ténèbres. Quatre boss règnent sur les coins de la forêt – le Troll de pierre, le Roi Gobelin, la Mère Rå et le Prince des Ombres – et chacun laisse un esprit du feu qui fait rugir ton feu de camp. Près des tertres funéraires sont cachés quatre trésors : la Lanterne, la Cotte de mailles, les Bottes du Vent et l’Amulette d’ambre.
 
+UNE HISTOIRE EN SIX PARTIES
+Les fanaux ne sont que la première partie. Viennent ensuite les trésors des tertres, les pierres runiques qui ne s’éveillent que dans le noir, les seigneurs de la forêt – et enfin le Seigneur des Ténèbres en personne, qui ne craint pas la lumière. La dernière partie est la dernière nuit.
+
+VENT, PLUIE ET ORAGES
+Le temps change d’un jour à l’autre. Le vent et la pluie font brûler le feu plus vite, le brouillard cache ce qui approche, la neige donne faim – et pendant l’orage, la foudre peut frapper les arbres autour de toi. Reste près du feu et écoute-le crépiter pendant que la pluie tombe sur la forêt.
+
 FABRIQUE ET PRÉPARE-TOI
 Ramasse de la ferraille et fabrique à l’établi une torche, un grand sac à dos, une hache affûtée, une lance, une armure de cuir et enfin une épée de braise. Cueille des baies et des champignons – tu ne guéris que si tu as mangé et que tu es dans la lumière.
 
 JOUER ENSEMBLE
-Jusqu’à 6 joueurs autour du même feu. Touche « Créer une partie à plusieurs » et partage le code de quatre lettres, ou ajoute des amis avec leur code ami : tu vois quand ils sont en ligne et tu peux les inviter d’un geste – ils reçoivent une notification et arrivent directement dans ton camp.
+Jusqu’à 6 joueurs autour du même feu. Touche « Jouer ensemble », crée un salon et partage le code de quatre lettres, ou ajoute des amis avec leur code ami : tu vois quand ils sont en ligne et tu peux les inviter d’un geste – ils reçoivent une notification et arrivent directement dans ton camp.
 
 99 NUITS
 Les nuits 1 à 15 sont gratuites. Le jeu complet (un seul achat) t’emmène jusqu’à la nuit 99, la dernière nuit – et chaque nuit est plus rude que la précédente. Trois difficultés : Normal, Difficile et Cauchemar.
+
+RANGS, EXPLOITS ET CADEAU DU JOUR
+Chaque nuit, chaque fanal et chaque boss rapporte de l’XP. Gravis huit rangs, de Vagabond à Seigneur du Feu, collectionne 16 exploits et ramasse un cadeau en argent chaque jour où tu reviens.
 
 LA BOUTIQUE
 Gagne de l’argent pour chaque nuit survécue, chaque fanal et chaque boss, et dépense-le en équipement de départ avant une nouvelle partie : une torche, un grand sac à dos, une hache affûtée, une lance, une armure de cuir, du bois et de la nourriture. L’argent peut aussi s’acheter. Pas de pub, pas de compte, pas d’abonnement.
 
 Folklore suédois en low poly. En 15 langues.
+```
+
+**What's New** (högst 4 000, visas från version 1.1)
+```
+La plus grande mise à jour à ce jour :
+• Une histoire en six parties – les fanaux ne sont que le début. Éveille les pierres runiques, vaincs les seigneurs de la forêt et affronte le Seigneur des Ténèbres.
+• La météo : vent, pluie, brouillard, neige et orages où la foudre peut abattre les arbres.
+• Un son entièrement nouveau : le feu qui crépite, la forêt de jour et de nuit, la pluie et les orages, et de nouvelles musiques.
+• Un nouveau menu principal avec ton camp en 3D, des rangs, des exploits et un cadeau du jour.
+• Pause, volume de la musique et des sons, et des rappels si tu le souhaites.
 ```
 
 **Keywords** (högst 100, komman utan mellanslag)

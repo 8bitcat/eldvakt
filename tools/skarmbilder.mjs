@@ -35,6 +35,7 @@ const UTROT = path.resolve(ROT, val('ut', 'store/skarmbilder'));
 const FORBERED = () => {
   const { G, gfx } = window.__eldvakt, s = G.sim;
   s.spawns = []; s.planNight = () => {}; s.stepCreatures = () => {}; s.cr = s.cr.filter((c) => c.guard);
+  s.wx = { k: 'clear', i: 0, tk: 'clear', left: 1e9 }; s.stepWeather = () => {};   // samma väder på alla språk
   window.__cr = (type, x, z, rot, extra = {}) => { const c = { id: s.cid++, type, x, z, rot, hp: 50, mhp: 50, cd: 9, stun: 0, flee: 0, fa: 0, dir: 1, dash: 9, dashing: 0, ...extra }; s.cr.push(c); return c; };
   window.__natt = (day, pt) => { s.day = day; s.phase = 'night'; s.pt = pt; document.body.classList.add('night'); };
   window.__spelare = (id, namn, farg, x, z, r, tools = {}) => { s.addPlayer(id, namn, farg, null, []); const p = s.pl[id]; Object.assign(p, { x, z, r, tools: { ...p.tools, ...tools } }); s.setPos(id, { x, z, r, mv: 0, sw: 0, tool: Object.keys(tools)[0] || 'axe' }); return p; };
@@ -97,14 +98,13 @@ async function bild(browser, lang, nr, namn, ut) {
     if (namn === 'butik') {
       await p.goto('http://localhost:8931/?seed=7', { timeout: 120000 });
       await p.waitForSelector('#menuMain:not([hidden])', { timeout: 120000 });
-      await p.fill('#name', { sv: 'Astrid', ar: 'Layla', tr: 'Elif', vi: 'Linh', id: 'Sari' }[lang] || 'Astrid');
       await p.click('#btnShop');
       await p.waitForSelector('#shop:not([hidden])');
       await p.waitForTimeout(800);
     } else {
       await p.goto('http://localhost:8931/?auto=solo&seed=7', { timeout: 120000 });
       await p.waitForFunction(() => window.__eldvakt && window.__eldvakt.G.started && window.__eldvakt.G.sim, null, { timeout: 120000 });
-      await p.addStyleTag({ content: '#toasts,#floaters,.floater,#hint,#arrows{display:none!important}' });
+      await p.addStyleTag({ content: '#toasts,#floaters,.floater,#hint,#arrows,#chapterCard,#dawnCard,#ritual{display:none!important}' });
       await p.evaluate(() => { const { gfx } = window.__eldvakt; gfx.r.setPixelRatio(3); gfx.resize(); });
       await p.evaluate(FORBERED);
       await p.evaluate(SCENER[namn]);
@@ -121,8 +121,10 @@ async function bild(browser, lang, nr, namn, ut) {
 const ORDNING = ['rae', 'natt', 'rusar', 'dag', 'boss', 'butik'];
 let browser = null, kod = 0;
 try {
-  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const lang of SPRAK) {
+    // en ny webbläsare per språk: mjukvarurenderingen i 3× tål inte 90 bilder i samma process
+    if (browser) await browser.close().catch(() => {});
+    browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     for (const [i, namn] of ORDNING.entries()) {
       if (BARA && !BARA.includes(i + 1)) continue;
       try { await bild(browser, lang, i + 1, namn, path.join(UTROT, lang)); }

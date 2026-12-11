@@ -31,19 +31,38 @@ Schatten jagen im Rudel und kreisen dich ein. Langsame Trolle schlagen hart zu. 
 ENTZÜNDE DIE VIER SIGNALFEUER
 Weit draußen im Wald stehen vier alte Signalfeuer, bewacht von Kobolden und Trollen. Jedes brennende Signalfeuer vertreibt die Wächter und erhellt die Dunkelheit. Vier Bosse herrschen in den Ecken des Waldes – der Steintroll, der Koboldkönig, die Rå-Mutter und der Schattenprinz – und jeder hinterlässt eine Feuerseele, die dein Lagerfeuer auflodern lässt. Bei den Grabhügeln liegen vier Schätze versteckt: die Laterne, das Kettenhemd, die Windstiefel und das Bernsteinamulett.
 
+EINE GESCHICHTE IN SECHS TEILEN
+Die Signalfeuer sind nur der erste Teil. Danach folgen die Schätze der Hügelgräber, die Runensteine, die nur im Dunkeln erwachen, die Herrscher des Waldes – und zuletzt der Herr der Finsternis selbst, der das Licht nicht fürchtet. Der letzte Teil ist die letzte Nacht.
+
+WIND, REGEN UND GEWITTER
+Das Wetter wechselt von Tag zu Tag. Wind und Regen lassen das Feuer schneller brennen, Nebel verbirgt, was auf dich zukommt, Schnee macht dich hungrig – und bei einem Gewitter kann ein Blitz in die Bäume um dich herum einschlagen. Bleib nah am Feuer und lausche seinem Knistern, während der Regen auf den Wald fällt.
+
 BAUEN UND VORBEREITEN
 Sammle Schrott und bau an der Werkbank eine Fackel, einen großen Rucksack, eine scharfe Axt, einen Speer, eine Lederrüstung und zuletzt ein Glutschwert. Pflück Beeren und sammle Pilze – du heilst nur, wenn du satt bist und im Licht stehst.
 
 ZUSAMMEN SPIELEN
-Bis zu 6 Spieler am selben Feuer. Tippe auf „Zusammen spielen“ und teile den Code aus vier Buchstaben, oder füge Freunde mit ihrem Freundescode hinzu: Du siehst, wann sie online sind, und lädst sie mit einem Tippen ein – sie bekommen eine Mitteilung und landen direkt in deinem Lager.
+Bis zu 6 Spieler am selben Feuer. Tippe auf „Zusammen spielen“, erstelle einen Raum und teile den Code aus vier Buchstaben, oder füge Freunde mit ihrem Freundescode hinzu: Du siehst, wann sie online sind, und lädst sie mit einem Tippen ein – sie bekommen eine Mitteilung und landen direkt in deinem Lager.
 
 99 NÄCHTE
 Die Nächte 1–15 sind kostenlos. Die Vollversion (ein Kauf) bringt dich bis zu Nacht 99, der letzten Nacht – und jede Nacht ist stärker als die vorige. Drei Schwierigkeitsgrade: Normal, Schwer und Albtraum.
+
+RÄNGE, HELDENTATEN UND EIN TAGESGESCHENK
+Jede Nacht, jedes Signalfeuer und jeder Boss bringt Erfahrung. Steige durch acht Ränge vom Wanderer bis zum Herrn des Feuers auf, sammle 16 Heldentaten und hol dir jeden Tag, an dem du wiederkommst, ein Geschenk aus Silber.
 
 DER SHOP
 Verdiene Silber für jede überlebte Nacht, jedes Signalfeuer und jeden Boss, und kauf damit vor einem neuen Spiel Startausrüstung: eine Fackel, einen großen Rucksack, eine scharfe Axt, einen Speer, eine Lederrüstung, Holz und Essen. Silber kann man auch kaufen. Keine Werbung, kein Konto, keine Abos.
 
 Schwedische Volkssagen in Low Poly. In 15 Sprachen.
+```
+
+**What's New** (högst 4 000, visas från version 1.1)
+```
+Das bisher größte Update:
+• Eine Geschichte in sechs Teilen – die Signalfeuer sind erst der Anfang. Weck die Runensteine, besiege die Herrscher des Waldes und stell dich dem Herrn der Finsternis.
+• Wetter: Wind, Regen, Nebel, Schnee und Gewitter, bei denen Blitze Bäume fällen können.
+• Ganz neuer Sound: das knisternde Feuer, der Wald bei Tag und bei Nacht, Regen und Sturm sowie neue Musik.
+• Ein neues Hauptmenü mit deinem Lager in 3D, Rängen, Heldentaten und einem Tagesgeschenk.
+• Pause, Lautstärke für Musik und Ton und Erinnerungen, wenn du möchtest.
 ```
 
 **Keywords** (högst 100, komman utan mellanslag)

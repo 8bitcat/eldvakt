@@ -31,19 +31,38 @@ Bayangan berburu berkelompok dan mengepungmu. Troll yang lamban memukul keras. P
 NYALAKAN EMPAT SUAR
 Jauh di dalam hutan berdiri empat suar tua, dijaga para goblin dan troll. Setiap suar yang menyala mengusir penjaganya dan menerangi kegelapan. Empat bos menguasai sudut-sudut hutan – Troll Batu, Raja Goblin, Ibu Rå, dan Pangeran Bayangan – dan masing-masing menjatuhkan roh api yang membuat api unggunmu menderu. Di dekat gundukan makam tersembunyi empat harta: Lentera, Baju Rantai, Sepatu Angin, dan Jimat Ambar.
 
+KISAH DALAM ENAM BAGIAN
+Suar hanyalah bagian pertama. Lalu datang harta gundukan makam, batu rune yang hanya bangun dalam gelap, para penguasa hutan – dan akhirnya Penguasa Kegelapan sendiri, yang tidak takut pada cahaya. Bagian terakhir adalah malam terakhir.
+
+ANGIN, HUJAN, DAN BADAI PETIR
+Cuaca berubah dari hari ke hari. Angin dan hujan membuat api terbakar lebih cepat, kabut menyembunyikan apa yang datang, salju membuatmu lapar – dan saat badai petir, kilat bisa menyambar pohon-pohon di sekitarmu. Berdirilah dekat api dan dengarkan percikannya selagi hujan turun di hutan.
+
 BANGUN DAN BERSIAP
 Kumpulkan rongsokan dan bangun obor, ransel besar, kapak tajam, tombak, baju zirah kulit, dan akhirnya pedang bara di meja kerja. Petik beri dan jamur – kamu hanya pulih saat kenyang dan berada di dalam cahaya.
 
 MAIN BERSAMA
-Hingga 6 pemain di sekitar api yang sama. Ketuk "Buat game bersama" dan bagikan kode empat huruf, atau tambahkan teman dengan kode teman mereka: kamu bisa melihat saat mereka online dan mengundang mereka dengan satu ketukan – mereka mendapat notifikasi dan langsung masuk ke perkemahanmu.
+Hingga 6 pemain di sekitar api yang sama. Ketuk "Main bersama", buat ruangan, dan bagikan kode empat huruf, atau tambahkan teman dengan kode teman mereka: kamu bisa melihat saat mereka online dan mengundang mereka dengan satu ketukan – mereka mendapat notifikasi dan langsung masuk ke perkemahanmu.
 
 99 MALAM
 Malam 1–15 gratis. Game lengkap (sekali beli) membawamu sampai malam 99, malam terakhir – setiap malam lebih kuat dari sebelumnya. Tiga tingkat kesulitan: Normal, Sulit, dan Mimpi Buruk.
+
+PANGKAT, PRESTASI, DAN HADIAH HARIAN
+Setiap malam, suar, dan bos memberimu XP. Naiki delapan pangkat dari Pengembara sampai Penguasa Api, kumpulkan 16 prestasi, dan ambil hadiah perak setiap hari kamu kembali.
 
 TOKO
 Dapatkan perak untuk setiap malam yang kamu lalui, setiap suar, dan setiap bos, lalu belanjakan untuk perlengkapan awal sebelum game baru: obor, ransel besar, kapak tajam, tombak, baju zirah kulit, kayu, dan makanan. Perak juga bisa dibeli. Tanpa iklan, tanpa akun, tanpa langganan.
 
 Cerita rakyat Swedia dalam gaya low poly. Tersedia dalam 15 bahasa.
+```
+
+**What's New** (högst 4 000, visas från version 1.1)
+```
+Pembaruan terbesar sejauh ini:
+• Kisah dalam enam bagian – suar hanyalah permulaan. Bangunkan batu rune, kalahkan para penguasa hutan, dan hadapi Penguasa Kegelapan.
+• Cuaca: angin, hujan, kabut, salju, dan badai petir yang kilatnya bisa menumbangkan pohon.
+• Suara yang benar-benar baru: api yang berderak, hutan di siang dan malam hari, hujan dan badai, serta musik baru.
+• Menu utama baru dengan perkemahanmu dalam 3D, pangkat, prestasi, dan hadiah harian.
+• Jeda, pengaturan volume musik dan suara, serta pengingat jika kamu mau.
 ```
 
 **Keywords** (högst 100, komman utan mellanslag)
