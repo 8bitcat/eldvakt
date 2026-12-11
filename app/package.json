@@ -1,7 +1,7 @@
 {
   "name": "eldvakt-app",
   "private": true,
-  "appVersion": "1.0",
+  "appVersion": "1.1",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -11,6 +11,7 @@
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",
+    "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/push-notifications": "^8.1.2",
     "@capgo/native-purchases": "^8.11.2"
   },

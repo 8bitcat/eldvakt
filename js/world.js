@@ -27,7 +27,7 @@ export function makeWorld(seed) {
     const b = { x: Math.cos(a) * C.BEACON_DIST, z: Math.sin(a) * C.BEACON_DIST };
     beacons.push(b);
     fixtures.push({ type: 'beacon', x: b.x, z: b.z, rot: a, r: 1.65, beacon: i });
-    fixtures.push({ type: 'runestone', x: b.x + Math.cos(a + 1.9) * 3.6, z: b.z + Math.sin(a + 1.9) * 3.6, rot: -a + 0.6, r: 0.7 });
+    fixtures.push({ type: 'runestone', x: b.x + Math.cos(a + 1.9) * 3.6, z: b.z + Math.sin(a + 1.9) * 3.6, rot: -a + 0.6, r: 0.7, rune: i });
   }
 
   // fyra delar av skogen, en per vårdkase: en gravhög med skattkista, vakter och en boss längre ut
@@ -136,5 +136,6 @@ export function makeWorld(seed) {
       if (l) for (const o of l) cb(o);
     }
   }
-  return { seed, objs, decor, fixtures, beacons, wall, near, areas };
+  const runes = fixtures.filter(f => f.type === 'runestone').sort((a, b) => a.rune - b.rune);
+  return { seed, objs, decor, fixtures, beacons, wall, near, areas, runes };
 }

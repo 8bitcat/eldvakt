@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 const require = createRequire(new URL('./_npm/', import.meta.url));
 const { chromium } = require('playwright');
-const port = 8931, out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+const port = 8931, out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
 const errs = [];

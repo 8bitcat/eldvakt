@@ -1,9 +1,10 @@
+// OBS: provar menyn som den såg ut före 0.7.0 (#optResume, #resumeRow …). Menyn provas nu av tools/test-v7.mjs.
 // Provar 0.5.0 i Chromium: svårighetsvalet i menyn, att det följer med i spelet och sparfilen, och en flock i natten.
 // node tools/serve.mjs & node tools/test-v5.mjs
 import { createRequire } from 'node:module';
 const require = createRequire(new URL('./_npm/', import.meta.url));
 const { chromium } = require('playwright');
-const out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+const out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errs = [];
 const ok = (name, cond, extra = '') => { console.log((cond ? 'OK   ' : 'FEL  ') + name, extra); if (!cond) process.exitCode = 1; };

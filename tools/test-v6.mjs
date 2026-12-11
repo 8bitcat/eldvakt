@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 const require = createRequire(new URL('./_npm/', import.meta.url));
 const { chromium } = require('playwright');
-const out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+const out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errs = [];
 const ok = (name, cond, extra = '') => { console.log((cond ? 'OK   ' : 'FEL  ') + name, extra); if (!cond) process.exitCode = 1; };
@@ -31,10 +31,10 @@ const APPLE = () => {
 
 // 1. engelska (telefonens språk) och svenska
 let p = await ny('en-US');
-ok('engelska: menyn', (await p.textContent('#playSolo')) === 'Play alone' && (await p.textContent('#title')) === 'Last Fire: Survive the Night', await p.textContent('#playSolo'));
+ok('engelska: menyn', (await p.textContent('#playSolo')) === 'Walk into the forest' && (await p.textContent('#title')).startsWith('Last Fire'), await p.textContent('#playSolo'));
 await p.close();
 p = await ny('sv-SE');
-ok('svenska: menyn', (await p.textContent('#playSolo')) === 'Spela ensam');
+ok('svenska: menyn', (await p.textContent('#playSolo')) === 'Gå ut i skogen');
 
 // 2. butiken: silver → fackla och vedbörda, de följer med in i spelet
 await p.evaluate(() => { window.__eldvakt.Kop.laggTillSilver(100); });
@@ -48,6 +48,7 @@ await p.click('#shopItems [data-id="leather"]');
 ok('för lite silver → säger till, inget dras', (await p.textContent('#shopSilver')) === '40', await p.textContent('#shopMsg'));
 await p.screenshot({ path: out + 'v6-butik-sv.png' });
 await p.click('#shopClose');
+await p.click('#btnNew');
 ok('menyn visar packningen', (await p.textContent('#kitRow')).includes('🔥'), await p.textContent('#kitRow'));
 await p.fill('#name', 'Carl'); await p.click('#playSolo');
 await p.waitForFunction(() => window.__eldvakt.G.started, null, { timeout: 30000 });
@@ -71,7 +72,7 @@ ok('silverköp → +1000', (await p.evaluate(() => window.__eldvakt.Kop.silver()
 ok('hela spelet går att köpa i butiken', await p.isVisible('#shopBuyFull'));
 await p.screenshot({ path: out + 'v6-butik-app.png' });
 await p.click('#shopClose');
-await p.click('#playSolo');
+await p.click('#btnNew'); await p.click('#playSolo');
 await p.waitForFunction(() => window.__eldvakt.G.started, null, { timeout: 30000 });
 await p.evaluate(() => { const s = window.__eldvakt.G.sim; s.day = 15; s.phase = 'night'; s.pt = 0.995; s.spawns = []; s.cr = s.cr.filter(c => c.guard); s.fire.fuel = 100; });
 await p.waitForSelector('#pay:not([hidden])', { timeout: 10000 });

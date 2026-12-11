@@ -9,3 +9,7 @@ app/node_modules/
 .dev.vars
 store/film/
 store/skarmbilder/
+tools/ljud/ut/
+tools/ljud/ut-musik/
+tools/ljud/gammal/
+tools/ljud/*.log

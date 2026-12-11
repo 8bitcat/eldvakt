@@ -12,7 +12,7 @@ Femton språk: en, sv, da, de, es, fr, id, it, nb, nl, pl, pt, tr, vi och ar (h�
 - `tools/run_blender.py` – kör Blender i bakgrunden med det delade låset (en tung process åt gången)
 - `tools/serve.mjs` – lokal webbserver: `node tools/serve.mjs` → http://localhost:8931
 - `tools/sim-test.mjs` – spelreglerna utan grafik · `tools/rae-test.mjs` – Rået · `tools/world-test.mjs` – vakter, skatter, bossar, rövare, sista natten
-- `tools/betal-test.mjs` – betalväggen, natt 99, silvret och startsakerna · `tools/test-v6.mjs` – språken, butiken,
+- `tools/betal-test.mjs` – betalväggen, natt 99, silvret och startsakerna · `tools/test-v7.mjs` – menyn, delarna, vädret och pausen i Chromium · `tools/test-v6.mjs` – språken, butiken,
   köpen och betalrutan i Chromium · `tools/vanner-test.mjs` – vänner och inbjudan i Chromium mot en lokal vänserver
 - `server/` – vänservern (Cloudflare Worker, lastfire.8bitcat.io): `node server/test.mjs` provar den lokalt,
   `bash tools/server-deploy.sh` lägger ut den
@@ -78,3 +78,31 @@ Modellerna har färg per yta (inga texturer). Magenta i spelarmodellen byts mot 
   `lastfire://rum/KOD`) öppnar spelet i rummet. Vännerna får en notis när man öppnar appen (högst var 30:e minut).
 - Servern sparar bara vänkoden, en hash av den hemliga nyckeln, spelarnamnet, språket, när appen senast var öppen,
   vännerna, telefonens push-token och inbjudningar i en timme. Se kommentaren överst i `server/src/index.js`.
+
+## Sex delar, väder, ljud och den nya menyn (0.7.0, appversion 1.1)
+
+- **Huvuduppdraget i sex delar** (`CHAPTERS` i `js/config.js`): Vårdkasarna → Gravhögarnas skatter → Runstenarna →
+  Skogens härskare → Mörkrets herre → Den sista natten. Delen räknas fram ur världen (`checkQuest` i `js/sim.js`), så
+  en gammal sparfil hamnar direkt i rätt del. Uppdragsrutan uppe till vänster visar målen, pilarna pekar dit, och ett
+  kapitelkort visas när en ny del börjar.
+- **Runstenarna** (en vid varje vårdkase): väcks på natten med 4 skrot genom att stå kvar i 8 s medan rövare anfaller.
+  Varje sten ger en varaktig kraft: Fehu (mer mat), Kenaz (elden brinner långsammare), Algiz (mindre skada), Sowilo
+  (snabbare läkning).
+- **Mörkrets herre** kommer i del 5: inte rädd för ljuset, kallar på skuggor, hoppar, slår i marken och kväver elden.
+  Han drar sig undan i gryningen och kommer tillbaka med samma liv.
+- **Väder** (`WEATHER`): klart, blåst, dimma, regn, åska och snö. Värden väljer, gästerna får det i ögonblicksbilden.
+  Blåst och regn bränner veden fortare (mindre vid en stor eld), snö gör en hungrig, och vid åska kan blixten fälla
+  ett träd nära en spelare. Träden vajar i vinden.
+- **Ljudet** är gjort med lokala AI-modeller på grafikkortet: effekter, stötar och ambiens med Stable Audio Open 1.0
+  (`tools/ljud/gen_ljud.py`), musiken med ACE-Step (`tools/ljud/gen_musik.py`). `tools/ljud/valj.py` lyssnar på
+  varianterna med AudioSet-klassaren (AST), väljer de bästa och lägger dem som AAC i `audio/sfx|loop|music/`.
+  Ambiensen blandas efter var man står: elden nära lägret, skogen dag och natt, vind, regn, åska och stegen.
+- **Framsteg** (`js/framsteg.js`, localStorage): XP för nätter, ved, väsen, vårdkasar, bossar och delar; åtta ranger
+  (Vandrare → Eldens herre), 16 bedrifter med silver som belöning och dagens gåva (10–60 silver, stiger dag för dag).
+- **Notiser** (`js/notiser.js`, @capacitor/local-notifications): frågas först efter en överlevd natt, och bara om
+  spelaren säger ja i spelets egen ruta. Högst tre påminnelser när man är borta: gåvan nästa kväll, elden efter 3 dagar,
+  nästa del efter 7. Planeras om varje gång appen göms.
+- **Menyn**: lägret i 3D bakom, Fortsätt / Nytt spel / Spela ihop, rang och dagens gåva på sidan, inställningar (musik,
+  ljud, grafik, språk, notiser, återställ köp), paus mitt i spelet (stannar spelet när man spelar ensam).
+- Prov: `tools/kapitel-test.mjs` (delarna, ritualen, Mörkrets herre, vädret, sparfilen) och `tools/test-v7.mjs [språk]`
+  (menyn och allt nytt i Chromium med skärmbilder `shots/v7-*.png`). Översättningar läggs in med `tools/i18n-in.mjs`.

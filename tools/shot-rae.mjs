@@ -2,14 +2,14 @@
 import { createRequire } from 'node:module';
 const require = createRequire(new URL('./_npm/', import.meta.url));
 const { chromium } = require('playwright');
-const out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+const out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errs = [];
 const c = await b.newContext({ viewport: { width: 812, height: 375 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 await p.goto('http://localhost:8931/?seed=7');
 await p.waitForSelector('#menuMain:not([hidden])', { timeout: 60000 });
-await p.click('#playSolo');
+await p.click('#btnNew'); await p.click('#playSolo');
 await p.waitForFunction(() => window.__eldvakt.G.started);
 // natt 2, spelaren står i mörkret 36 m från elden, bara Rået i skogen
 await p.evaluate(() => {

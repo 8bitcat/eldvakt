@@ -1,15 +1,17 @@
 // ELDVAKT — allt som syns: skogen, lägret, figurerna, ljuset.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { C, CR_TYPES, RAE, GUARD } from './config.js';
+import { C, CR_TYPES, RAE, GUARD, WX_KINDS, WEATHER, RITE } from './config.js';
 import { t } from './sprak.js';
+// växter som rör sig i vinden (ett eget material med en liten förskjutning i hörnskuggaren, se swayMat)
+const SWAY = new Set(['pine_a', 'pine_b', 'pine_c', 'birch', 'grass', 'fern', 'flower_w', 'flower_b', 'flower_y', 'bush', 'bush_berries']);
 
 const MODELS = ['pine_a', 'pine_b', 'pine_c', 'birch', 'stump', 'rock_a', 'rock_b', 'bush', 'bush_berries', 'mushroom', 'grass', 'fern',
   'flower_w', 'flower_b', 'flower_y', 'campfire', 'logpile', 'scrap', 'chest', 'beacon', 'runestone', 'tent', 'workbench',
   'axe', 'axe2', 'torch', 'spear', 'player', 'skugga', 'troll', 'rae',
   'campfire2', 'campfire3', 'campfire4', 'campfire5', 'treasure', 'barrow', 'lair', 'vatte', 'rovare', 'club', 'bow'];
 // bossarna är större utgåvor av vanliga väsen; rövarna delar modell men har olika vapen
-const BASE = { stentroll: 'troll', vattekung: 'vatte', raemor: 'rae', skuggfurste: 'skugga', bagskytt: 'rovare' };
+const BASE = { stentroll: 'troll', vattekung: 'vatte', raemor: 'rae', skuggfurste: 'skugga', bagskytt: 'rovare', morkret: 'skugga' };
 const FLAME_Y = [0, 0.15, 0.2, 0.42, 0.46, 0.85];
 const NO_SHADOW = new Set(['grass', 'fern', 'flower_w', 'flower_b', 'flower_y', 'mushroom']);
 const BEACON_FLAME_Y = 4.25;
@@ -19,11 +21,12 @@ const clamp01 = v => Math.max(0, Math.min(1, v));
 const angLerp = (a, b, t) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; };
 
 export class Gfx {
-  constructor(canvas) {
+  // opts.low: «Snabb» grafik i inställningarna – inga skuggor och färre bildpunkter (äldre telefoner)
+  constructor(canvas, opts = {}) {
     this.mobile = matchMedia('(pointer:coarse)').matches;
-    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    r.shadowMap.enabled = true;
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: !opts.low, powerPreference: 'high-performance' });
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, opts.low ? 1.25 : 2));
+    r.shadowMap.enabled = !opts.low;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#9fd3e6');
@@ -45,6 +48,10 @@ export class Gfx {
     this.torchLight = new THREE.PointLight('#ffb060', 0, 14, 1.6);
     this.scene.add(this.torchLight);
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 });
+    this.uWind = { value: 0.1 }; this.uTime = { value: 0 };
+    this.matSway = this.swayMat();
+    this.wxI = new Float32Array(WX_KINDS.length);   // varje vädersorts synliga styrka (tonas mjukt)
+    this.boltT = 0;
     this.matEye = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
     this.models = {};
     this.inst = {};
@@ -55,6 +62,7 @@ export class Gfx {
     this.time = 0;
     this.d = new THREE.Object3D();
     this.colDay = new THREE.Color('#9fd3e6'); this.colNight = new THREE.Color('#060a14'); this.colDusk = new THREE.Color('#e8935a');
+    this.colGrey = new THREE.Color('#7d8790'); this.colGreyN = new THREE.Color('#0a0d12'); this.colFog = new THREE.Color('#c4ccd2');
     this.sunDay = new THREE.Color('#fff1d6'); this.sunNight = new THREE.Color('#6f8fd0');
     this.tmpC = new THREE.Color();
     this.v = new THREE.Vector3();
@@ -76,10 +84,41 @@ export class Gfx {
     return g;
   }
 
+  // träd, gräs och buskar böjer sig i vinden: toppen rör sig mer än roten, varje planta i sin egen takt
+  swayMat() {
+    const m = this.mat.clone();
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uWind = this.uWind; sh.uniforms.uTime = this.uTime;
+      sh.vertexShader = 'uniform float uWind;\nuniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  vec2 ip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+  float hh = max(0.0, transformed.y);
+  float ph = uTime * (1.1 + uWind * 1.4) + ip.x * 0.21 + ip.y * 0.17;
+  float sw = uWind * (0.55 + 0.45 * sin(ph)) * hh * hh * 0.022 + uWind * 0.03 * sin(ph * 3.7) * hh;
+  transformed.x += sw; transformed.z += sw * 0.35;
+#endif`);
+    };
+    return m;
+  }
+
   // ---------------------------------------------------------------- bygg världen
+  // Allt i skogen ligger i en egen grupp, så att menyns skog kan bytas mot spelets (clearWorld).
+  clearWorld() {
+    if (!this.worldG) return;
+    this.scene.remove(this.worldG);
+    this.worldG.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
+    if (this.groundGeo) this.groundGeo.dispose();
+    for (const id in this.players) this.removePlayer(id);
+    for (const id in this.creatures) { this.scene.remove(this.creatures[id].g); delete this.creatures[id]; }
+    for (const id in this.arrows || {}) { this.scene.remove(this.arrows[id]); delete this.arrows[id]; }
+    this.worldG = null; this.inst = {}; this.fireModels = null; this.beaconFx = []; this.runeFx = []; this.camInit = false;
+    this.shakes = []; this.ducked && this.ducked.clear();
+  }
   build(world) {
+    this.clearWorld();
     this.w = world;
-    const S = this.scene;
+    const S = this.worldG = new THREE.Group();
+    this.scene.add(S);
     // marken: stora platta ytor i olika gröna toner, jord runt lägret
     const size = (C.WORLD_R + 45) * 2, seg = 84;
     let g = new THREE.PlaneGeometry(size, size, seg, seg);
@@ -104,6 +143,7 @@ export class Gfx {
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
+    this.groundGeo = g;
     const ground = new THREE.Mesh(g, this.mat);
     ground.receiveShadow = true;
     S.add(ground);
@@ -115,7 +155,7 @@ export class Gfx {
     for (const o of world.decor) bump(o.type);
     for (const o of world.wall) bump(o.type);
     for (const type in count) {
-      const m = new THREE.InstancedMesh(this.geo(type), this.mat, count[type]);
+      const m = new THREE.InstancedMesh(this.geo(type), SWAY.has(type) ? this.matSway : this.mat, count[type]);
       m.castShadow = !NO_SHADOW.has(type); m.receiveShadow = true; m.frustumCulled = false;
       m.count = 0;
       this.inst[type] = m;
@@ -131,7 +171,7 @@ export class Gfx {
     for (const t in this.inst) this.inst[t].instanceMatrix.needsUpdate = true;
 
     // lägret och vårdkasarna
-    this.beaconFx = [];
+    this.beaconFx = []; this.runeFx = [];
     for (const f of world.fixtures) {
       if (f.type === 'campfire') {
         this.fireModels = [null];
@@ -151,6 +191,15 @@ export class Gfx {
         const light = new THREE.PointLight('#ffa040', 0, 30, 1.6); light.position.set(f.x, 3.2, f.z); S.add(light);
         const ring = this.makeRing(); ring.position.set(f.x, 0.26, f.z); ring.scale.setScalar(C.BEACON_R); ring.visible = false; S.add(ring);
         this.beaconFx[f.beacon] = { flame, light, ring, lit: false };
+      }
+      if (f.type === 'runestone') {      // Del 3: stenen lyser blått när den vaknat, och en ring växer under ritualen
+        const light = new THREE.PointLight('#7fc8ff', 0, 14, 1.6); light.position.set(f.x, 2.2, f.z); S.add(light);
+        const glow = new THREE.Sprite(this.glowMat('#9fe0ff').clone()); glow.position.set(f.x, 1.6, f.z); glow.scale.setScalar(2.4); glow.visible = false; S.add(glow);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: '#8fd8ff', transparent: true, opacity: 0.7, depthWrite: false, fog: false }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(f.x, 0.28, f.z); ring.scale.setScalar(RITE.R); ring.visible = false; S.add(ring);
+        const fill = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: '#8fd8ff', transparent: true, opacity: 0.22, depthWrite: false, fog: false }));
+        fill.rotation.x = -Math.PI / 2; fill.position.set(f.x, 0.27, f.z); fill.visible = false; S.add(fill);
+        this.runeFx[f.rune] = { light, glow, ring, fill, on: false };
       }
     }
     this.flame = this.makeFlame(1.25); this.flame.position.y = 0.15; S.add(this.flame);
@@ -179,15 +228,82 @@ export class Gfx {
   shake(id) { this.shakes.push({ o: this.w.objs[id], t: 0 }); }
   setBeacon(i, lit) { const b = this.beaconFx[i]; b.lit = lit; b.flame.visible = lit; b.ring.visible = lit; }
 
-  glowMat() {
-    if (!this._glow) {
+  glowMat(color) {
+    this._glow = this._glow || {};
+    const key = color || 'red';
+    if (!this._glow[key]) {
       const cv = document.createElement('canvas'); cv.width = cv.height = 64;
       const x = cv.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-      g.addColorStop(0, 'rgba(255,170,140,1)'); g.addColorStop(0.22, 'rgba(255,40,20,1)'); g.addColorStop(0.5, 'rgba(255,20,10,.35)'); g.addColorStop(1, 'rgba(255,0,0,0)');
+      if (!color) { g.addColorStop(0, 'rgba(255,170,140,1)'); g.addColorStop(0.22, 'rgba(255,40,20,1)'); g.addColorStop(0.5, 'rgba(255,20,10,.35)'); g.addColorStop(1, 'rgba(255,0,0,0)'); }
+      else { const c = new THREE.Color(color), r = Math.round(c.r * 255), gg = Math.round(c.g * 255), b = Math.round(c.b * 255);
+        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, `rgba(${r},${gg},${b},.9)`); g.addColorStop(0.6, `rgba(${r},${gg},${b},.25)`); g.addColorStop(1, `rgba(${r},${gg},${b},0)`); }
       x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-      this._glow = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, fog: false });   // lyser igenom löven
+      this._glow[key] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: !!color, fog: false });   // ögonen lyser igenom löven
     }
-    return this._glow;
+    return this._glow[key];
+  }
+  setRune(i, on) { const r = this.runeFx && this.runeFx[i]; if (r) { r.on = on; r.glow.visible = on; } }
+  bolt(x, z) { this.boltT = 0.32; this.boltX = x; this.boltZ = z; }
+
+  // ---------------------------------------------------------------- vädret
+  // Regn som streck och snö som prickar i en låda runt kameran; blixten lyser upp himlen ett ögonblick.
+  makeWeather() {
+    const N = this.mobile ? 900 : 1600, B = this.wxBox = { w: 64, h: 26 };
+    const rp = new Float32Array(N * 6);
+    this.rainV = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) { const x = (Math.random() - 0.5) * B.w, y = Math.random() * B.h, z = (Math.random() - 0.5) * B.w; rp.set([x, y, z, x, y - 0.7, z], i * 6); this.rainV[i * 3 + 1] = 0.85 + Math.random() * 0.3; }
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+    this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#b8c8da', transparent: true, opacity: 0, depthWrite: false }));
+    this.rain.frustumCulled = false; this.scene.add(this.rain);
+    const M = this.mobile ? 700 : 1200, sp = new Float32Array(M * 3);
+    for (let i = 0; i < M; i++) sp.set([(Math.random() - 0.5) * B.w, Math.random() * B.h, (Math.random() - 0.5) * B.w], i * 3);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+    this.snow = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: 0.16, transparent: true, opacity: 0, depthWrite: false }));
+    this.snow.frustumCulled = false; this.scene.add(this.snow);
+  }
+  frameWeather(dt, wx, cx, cz) {
+    if (!this.rain) this.makeWeather();
+    const kind = WX_KINDS[wx ? wx[0] : 0] || 'clear', inten = wx ? wx[1] : 0;
+    for (let i = 0; i < WX_KINDS.length; i++) {
+      const want = WX_KINDS[i] === kind ? inten : 0;
+      this.wxI[i] += (want - this.wxI[i]) * Math.min(1, dt * 1.5);
+    }
+    const I = k => this.wxI[WX_KINDS.indexOf(k)];
+    const rain = Math.max(I('rain'), I('storm') * 1.25), snow = I('snow'), fog = I('fog');
+    let wind = 0; for (let i = 0; i < WX_KINDS.length; i++) wind += WEATHER[WX_KINDS[i]].wind * (WX_KINDS[i] === 'clear' ? 1 : this.wxI[i]);
+    this.uWind.value = Math.min(1.1, wind); this.uTime.value = this.time;
+    const B = this.wxBox, slant = 0.15 + this.uWind.value * 0.5;
+    // regnet
+    this.rain.visible = rain > 0.01;
+    if (this.rain.visible) {
+      this.rain.material.opacity = Math.min(0.55, rain * 0.5);
+      const p = this.rain.geometry.attributes.position.array, n = p.length / 6, fall = 24 * dt;
+      for (let i = 0; i < n; i++) {
+        const o = i * 6, v = this.rainV[i * 3 + 1];
+        let x = p[o], y = p[o + 1] - fall * v, z = p[o + 2];
+        if (y < 0) { y += B.h; x = cx + (Math.random() - 0.5) * B.w; z = cz + (Math.random() - 0.5) * B.w; }
+        x += slant * fall * 0.4;
+        if (x - cx > B.w / 2) x -= B.w; if (x - cx < -B.w / 2) x += B.w; if (z - cz > B.w / 2) z -= B.w; if (z - cz < -B.w / 2) z += B.w;
+        p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = x - slant * 0.6; p[o + 4] = y + 0.75; p[o + 5] = z;
+      }
+      this.rain.geometry.attributes.position.needsUpdate = true;
+    }
+    // snön
+    this.snow.visible = snow > 0.01;
+    if (this.snow.visible) {
+      this.snow.material.opacity = Math.min(0.9, snow);
+      const p = this.snow.geometry.attributes.position.array, n = p.length / 3;
+      for (let i = 0; i < n; i++) {
+        const o = i * 3;
+        p[o + 1] -= dt * (1.3 + (i % 7) * 0.12);
+        p[o] += dt * (Math.sin(this.time * 0.8 + i) * 0.5 + this.uWind.value * 1.5);
+        p[o + 2] += dt * Math.cos(this.time * 0.6 + i * 1.3) * 0.4;
+        if (p[o + 1] < 0) { p[o + 1] += B.h; p[o] = cx + (Math.random() - 0.5) * B.w; p[o + 2] = cz + (Math.random() - 0.5) * B.w; }
+        if (p[o] - cx > B.w / 2) p[o] -= B.w; if (p[o] - cx < -B.w / 2) p[o] += B.w; if (p[o + 2] - cz > B.w / 2) p[o + 2] -= B.w; if (p[o + 2] - cz < -B.w / 2) p[o + 2] += B.w;
+      }
+      this.snow.geometry.attributes.position.needsUpdate = true;
+    }
+    return { rain, snow, fog, storm: I('storm'), wind: this.uWind.value, grey: Math.min(1, rain * 0.8 + snow * 0.5 + fog * 0.7) };
   }
   makeRing() {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 80), new THREE.MeshBasicMaterial({ color: '#ffb866', transparent: true, opacity: 0.3, depthWrite: false }));
@@ -357,12 +473,30 @@ export class Gfx {
     if (!night) { k = S.pt < 0.08 ? lerp(0.45, 0, S.pt / 0.08) : S.pt > 0.84 ? lerp(0, 0.6, (S.pt - 0.84) / 0.16) : 0; dusk = S.pt < 0.08 ? 1 - S.pt / 0.08 : S.pt > 0.8 ? (S.pt - 0.8) / 0.2 : 0; }
     else { k = S.pt < 0.1 ? lerp(0.6, 1, S.pt / 0.1) : S.pt > 0.9 ? lerp(1, 0.45, (S.pt - 0.9) / 0.1) : 1; dusk = S.pt < 0.1 ? 1 - S.pt / 0.1 : S.pt > 0.92 ? (S.pt - 0.92) / 0.08 : 0; }
     this.dark = k;
-    const sky = this.tmpC.copy(this.colDay).lerp(this.colNight, k).lerp(this.colDusk, dusk * 0.5 * (1 - k * 0.6));
+    const cx = this.camT.x, cz = this.camT.z;
+    const W = this.wxNow = this.frameWeather(dt, S.wx, cx, cz);
+    const sky = this.tmpC.copy(this.colDay).lerp(this.colNight, k).lerp(this.colDusk, dusk * 0.5 * (1 - k * 0.6) * (1 - W.grey));
+    // grått väder: himlen mulnar, solen skyms; dimma: dimman kryper nära
+    sky.lerp(k > 0.5 ? this.colGreyN : this.colGrey, W.grey * 0.75 * (1 - k * 0.5));
+    if (W.fog > 0.01) sky.lerp(k > 0.5 ? this.colGreyN : this.colFog, W.fog * 0.6);
+    this.boltT = Math.max(0, this.boltT - dt);
+    const flash = this.boltT > 0 ? (this.boltT > 0.22 || (this.boltT > 0.08 && this.boltT < 0.14) ? 1 : 0.25) : 0;
+    if (flash) sky.lerp(this.colFog, flash * 0.6);
     this.scene.background.copy(sky); this.scene.fog.color.copy(sky);
-    this.scene.fog.near = lerp(48, 15, k); this.scene.fog.far = lerp(135, 58, k);
-    this.hemi.intensity = lerp(1.15, 0.2, k);
-    this.sun.intensity = lerp(2.5, 0.35, k);
+    const fogK = 1 - W.fog * 0.62 - W.rain * 0.2 - W.snow * 0.25;
+    this.scene.fog.near = lerp(48, 15, k) * fogK; this.scene.fog.far = lerp(135, 58, k) * fogK;
+    this.hemi.intensity = lerp(1.15, 0.2, k) * (1 - W.grey * 0.3) + flash * 2.5;
+    this.sun.intensity = lerp(2.5, 0.35, k) * (1 - W.grey * 0.55);
     this.sun.color.copy(this.sunDay).lerp(this.sunNight, k).lerp(this.colDusk, dusk * 0.4 * (1 - k));
+    // runstenarna: vakna stenar lyser, ritualen fyller ringen
+    for (let i = 0; i < (this.runeFx || []).length; i++) {
+      const r = this.runeFx[i], on = !!(S.runes && S.runes[i]), rite = S.rite && S.rite[0] === i ? S.rite[1] : -1;
+      if (on !== r.on) this.setRune(i, on);
+      r.light.intensity = (on ? lerp(6, 26, k) * (0.85 + 0.15 * Math.sin(this.time * 2 + i)) : 0) + (rite >= 0 ? 30 * rite * k + 6 : 0);
+      r.ring.visible = r.fill.visible = rite >= 0;
+      if (rite >= 0) { r.fill.scale.setScalar(Math.max(0.01, RITE.R * rite)); r.ring.material.opacity = 0.5 + 0.3 * Math.sin(this.time * 8); }
+      if (on) r.glow.material.opacity = 0.55 + 0.25 * Math.sin(this.time * 1.7 + i);
+    }
 
     // elden
     const fr = S.fire.r, fk = S.fire.fuel > 0 ? 0.55 + 0.45 * Math.min(1, S.fire.fuel / 60) : 0;
@@ -423,6 +557,9 @@ export class Gfx {
           x.lineWidth = 7; x.strokeStyle = 'rgba(0,0,0,.8)'; const bn = t(GUARD[kind].name); x.strokeText(bn, 256, 34); x.fillStyle = '#ffcf6a'; x.fillText(bn, 256, 34);
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, fog: false }));
           const sz = GUARD[kind].size; sp.scale.set(4.4 / sz, 0.55 / sz, 1); sp.position.y = { troll: 3.7, rae: 3.3, vatte: 1.6, skugga: 2.4 }[base] + 0.6 / sz; c.g.add(sp);
+        }
+        if (kind === 'morkret') {         // Mörkrets herre: röda ögon som syns långt
+          for (const ex of [-0.09, 0.09]) { const sp = new THREE.Sprite(this.glowMat()); sp.position.set(ex, 0.2, 0.25); sp.scale.setScalar(0.5); sp.renderOrder = 5; c.parts.head.add(sp); }
         }
         if (c.kind === 'rae') {           // två röda glöd som syns genom dimman
           c.glow = [-0.075, 0.075, 0].map(ex => {
@@ -507,6 +644,14 @@ export class Gfx {
       this.torchLight.intensity = torch ? (me.tools.lantern ? 48 : 26) * flick : 0;
       this.torchLight.distance = me.tools && me.tools.lantern ? 22 : 14;
       if (ch) this.torchLight.position.set(ch.x + Math.sin(ch.rot) * 0.5, 2.0, ch.z + Math.cos(ch.rot) * 0.5);
+    } else if (this.menuCam) {
+      // menyn: kameran glider långsamt runt lägerelden
+      const a = this.time * 0.045 + 0.6, asp = this.cam.aspect, R = asp < 1 ? 17 : 13.5;
+      this.camT.set(0, 0, 0);
+      this.cam.position.set(Math.sin(a) * R, 5.2 + Math.sin(this.time * 0.11) * 0.6, Math.cos(a) * R);
+      this.cam.lookAt(asp < 1 ? 0 : Math.cos(a) * -2.2, 1.6, asp < 1 ? 0 : Math.sin(a) * 2.2);
+      this.sun.position.set(22, 42, 16); this.sun.target.position.set(0, 0, 0);
+      this.torchLight.intensity = 0;
     }
     this.r.render(this.scene, this.cam);
   }

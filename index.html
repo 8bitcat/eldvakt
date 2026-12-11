@@ -22,8 +22,11 @@
     <div class="bar hu"><span>🍖</span><div><i id="huBar"></i></div></div>
     <div id="silverHud">🪙 <b id="silverNum">0</b></div>
   </div>
+  <!-- huvuduppdraget: delen och målen (tryck för att fälla ihop) -->
+  <div id="quest" class="panel"><b id="qTitle"></b><div id="qGoals"></div></div>
   <div id="tc" class="panel">
-    <div id="clock"><b id="dayLbl"></b><div class="track"><i id="clockBar"></i></div></div>
+    <button id="btnPause" class="round" aria-label="Pause">❚❚</button>
+    <div id="clock"><b id="dayLbl"></b><span id="wxIcon"></span><div class="track"><i id="clockBar"></i></div></div>
     <div id="fire"><span>🔥</span><b id="fireLvl"></b><div class="track fuel"><i id="fuelBar"></i></div><small id="fireNext"></small></div>
   </div>
   <div id="tr" class="panel">
@@ -33,18 +36,74 @@
     <div id="roomBtns" hidden><button id="btnInvite" class="mini">👥</button><button id="btnShare" class="mini">🔗</button></div>
   </div>
   <div id="dread"></div>
+  <div id="flash"></div>
   <div id="boss" hidden><b id="bossName"></b><div class="bar"><i id="bossBar"></i></div></div>
   <div id="souls" hidden></div>
   <div id="arrows"></div>
   <div id="floaters"></div>
   <div id="toasts"></div>
   <div id="hint"></div>
+  <div id="ritual" hidden><span id="ritualLbl"></span><div class="track"><i id="ritualBar"></i></div></div>
   <div id="stick"><i></i></div>
   <button id="btnEat" class="rb">🍓</button>
   <button id="btnUse" class="rb">✋</button>
   <div id="vignette"></div>
   <div id="downMsg" hidden></div>
   <div id="wait" hidden></div>
+  <!-- en ny del börjar -->
+  <div id="chapterCard" hidden><small id="ccPart"></small><h2 id="ccName"></h2><p id="ccIntro"></p></div>
+  <!-- gryningen: natten som gick -->
+  <div id="dawnCard" hidden><h3 id="dcTitle"></h3><div id="dcStats" class="stats"></div></div>
+</div>
+
+<!-- pausmenyn -->
+<div id="pause" class="overlay" hidden>
+  <div class="card">
+    <h2 id="pauseTitle"></h2>
+    <div id="pauseQuest" class="qbox"></div>
+    <button id="pauseResume" class="btn big"></button>
+    <button id="pauseSettings" class="btn wide"></button>
+    <button id="pauseMenu" class="btn wide"></button>
+    <small id="pauseNote" class="note"></small>
+  </div>
+</div>
+
+<!-- inställningar (menyn och pausen) -->
+<div id="settings" class="overlay" hidden>
+  <div class="card wide">
+    <div class="shopHead"><h2 id="setTitle"></h2><button id="setClose" class="btn x">✕</button></div>
+    <div class="setRow"><span id="setMusicLbl"></span><input id="volMusic" type="range" min="0" max="100" step="5"></div>
+    <div class="setRow"><span id="setSfxLbl"></span><input id="volSfx" type="range" min="0" max="100" step="5"></div>
+    <div class="setRow"><span id="setLangLbl"></span><select id="lang" aria-label="Language"></select></div>
+    <div class="setRow"><span id="setGfxLbl"></span><div class="segs"><button id="gfxHigh" class="seg"></button><button id="gfxLow" class="seg"></button></div></div>
+    <div class="setRow"><span id="setNotifLbl"></span><button id="setNotif" class="btn"></button></div>
+    <p id="setMsg" class="msg"></p>
+    <div class="setRow"><span></span><button id="setRestore" class="btn"></button></div>
+    <small id="setKeys" class="note keys"></small>
+    <small id="setCredits" class="note"></small>
+  </div>
+</div>
+
+<!-- framsteg: rang, siffror och bedrifter -->
+<div id="feats" class="overlay" hidden>
+  <div class="card wide">
+    <div class="shopHead"><h2 id="ftTitle"></h2><div class="wallet">🪙 <b id="ftSilver">0</b></div><button id="ftClose" class="btn x">✕</button></div>
+    <div id="ftRank" class="rankBig"></div>
+    <div id="ftStats" class="stats"></div>
+    <h3 id="ftListTitle"></h3>
+    <div id="ftList"></div>
+  </div>
+</div>
+
+<!-- fråga om påminnelser (före telefonens egen fråga) -->
+<div id="softAsk" class="overlay" hidden>
+  <div class="card">
+    <div class="payIcon">🔔</div>
+    <h2 id="saTitle"></h2>
+    <p id="saText"></p>
+    <button id="saYes" class="btn big"></button>
+    <button id="saNo" class="btn wide"></button>
+  </div>
 </div>
 
 <div id="craft" class="overlay" hidden>
@@ -59,6 +118,7 @@
   <div class="card">
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
+    <div id="endStats" class="stats"></div>
     <button id="endAgain" class="btn big"></button>
   </div>
 </div>
@@ -104,31 +164,55 @@
   </div>
 </div>
 
+<!-- huvudmenyn: lägret i 3D bakom, knapparna till vänster och framstegen till höger -->
 <div id="menu" class="overlay">
-  <div class="card">
-    <h1 id="title"></h1>
-    <p class="sub" id="tagline"></p>
-    <div id="invites"></div>
-    <div id="resumeRow" hidden><button id="optResume" class="seg on"></button><button id="optNew" class="seg"></button></div>
-    <div id="loading"><div class="track"><i id="loadBar"></i></div><small id="loadTxt">…</small></div>
-    <div id="menuMain" hidden>
-      <div id="menuTop">
-        <button id="btnShop" class="btn shopBtn">🛒 <span id="btnShopLbl"></span> <b>🪙 <span id="menuSilver">0</span></b></button>
-        <button id="btnFriends" class="btn">👥 <span id="btnFriendsLbl"></span> <b id="frOnline" hidden></b></button>
-        <select id="lang" aria-label="Language"></select>
+  <div id="menuWrap">
+    <div id="menuLeft">
+      <header class="logo">
+        <h1 id="title"></h1>
+        <p class="sub" id="tagline"></p>
+      </header>
+      <div id="loading"><div class="track"><i id="loadBar"></i></div><small id="loadTxt">…</small></div>
+      <div id="menuMain" hidden>
+        <section id="scrHome" class="scr on">
+          <div id="invites"></div>
+          <button id="btnContinue" class="mbtn primary" hidden><span class="mi">🔥</span><span class="mt"><b id="contLbl"></b><small id="contSub"></small></span></button>
+          <button id="btnNew" class="mbtn"><span class="mi">🌲</span><span class="mt"><b id="newLbl"></b><small id="newSub"></small></span></button>
+          <button id="btnTogether" class="mbtn"><span class="mi">👥</span><span class="mt"><b id="togLbl"></b><small id="togSub"></small></span></button>
+          <div class="mrow">
+            <button id="btnShop" class="mbtn sm shopBtn">🛒 <span id="btnShopLbl"></span> <b>🪙 <span id="menuSilver">0</span></b></button>
+            <button id="btnFeats" class="mbtn sm">🏆 <span id="btnFeatsLbl"></span><b id="featDot" class="dot" hidden></b></button>
+            <button id="btnFriends" class="mbtn sm">💬 <span id="btnFriendsLbl"></span> <b id="frOnline" hidden></b></button>
+            <button id="btnSettings" class="mbtn sm icon" aria-label="Settings">⚙️</button>
+          </div>
+        </section>
+        <section id="scrNew" class="scr">
+          <div class="scrHead"><button class="back btn">‹</button><h2 id="newTitle"></h2></div>
+          <label><span id="nameLbl"></span> <input id="name" maxlength="12" autocomplete="off" spellcheck="false"></label>
+          <div id="colors"></div>
+          <div id="diffRow"><button class="seg diff" data-d="normal"><b></b><small></small></button><button class="seg diff" data-d="svar"><b></b><small></small></button><button class="seg diff" data-d="mardrom"><b></b><small></small></button></div>
+          <div id="kitRow"></div>
+          <p id="newWarn" class="msg"></p>
+          <button id="playSolo" class="mbtn primary center"></button>
+        </section>
+        <section id="scrTogether" class="scr">
+          <div class="scrHead"><button class="back btn">‹</button><h2 id="togTitle"></h2></div>
+          <p id="togNote" class="note"></p>
+          <div id="togSave" class="segs" hidden><button id="togResume" class="seg on"></button><button id="togNew" class="seg"></button></div>
+          <button id="playHost" class="mbtn primary center"></button>
+          <div class="join"><input id="code" maxlength="4" autocomplete="off" spellcheck="false"><button id="playJoin" class="btn"></button></div>
+          <button id="togFriends" class="mbtn sm">💬 <span id="togFriendsLbl"></span></button>
+        </section>
+        <p id="menuMsg"></p>
       </div>
-      <label><span id="nameLbl"></span> <input id="name" maxlength="12" autocomplete="off" spellcheck="false"></label>
-      <div id="colors"></div>
-      <div id="diffRow"><button class="seg" data-d="normal"></button><button class="seg" data-d="svar"></button><button class="seg" data-d="mardrom"></button></div>
-      <div id="kitRow"></div>
-      <button id="playSolo" class="btn big"></button>
-      <button id="playHost" class="btn big"></button>
-      <div class="join"><input id="code" maxlength="4" autocomplete="off" spellcheck="false"><button id="playJoin" class="btn"></button></div>
-      <p id="menuMsg"></p>
-      <small class="keys" id="keys"></small>
     </div>
-    <small id="ver"></small>
+    <aside id="menuSide" hidden>
+      <div id="rankCard" class="side"></div>
+      <div id="dailyCard" class="side" hidden></div>
+      <div id="saveCard" class="side" hidden></div>
+    </aside>
   </div>
+  <small id="ver"></small>
 </div>
 
 <script type="module" src="js/main.js"></script>

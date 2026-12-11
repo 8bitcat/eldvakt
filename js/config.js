@@ -6,7 +6,7 @@ import { tt } from './sprak.js';
 // Carls beslut 2026-12-09: «Last Fire: Survive the Night». Namnet översätts inte (undertitlar i butiken gör det).
 export const NAME = 'Last Fire: Survive the Night';
 export const SHORT_NAME = 'Last Fire';          // under ikonen på hemskärmen (får plats)
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 
 // svårighet (värden väljer vid nytt spel). hp/dmg/count/hunger multiplicerar, heal multiplicerar läkningen.
 export const DIFF = {
@@ -109,7 +109,89 @@ export const GUARD = {
   vattekung:   { hp: 100, sp: 3.6, reach: 2.0, dmg: 20, cd: 1.3, aggro: 15, leash: 26, name: tt('Vättekungen', 'The Goblin King'), size: 1.9 },
   raemor:      { hp: 120, sp: 3.5, reach: 2.4, dmg: 26, cd: 1.5, aggro: 16, leash: 28, name: tt('Råmodern', 'The Rå Mother'), size: 1.45 },
   skuggfurste: { hp: 120, sp: 3.3, reach: 2.4, dmg: 24, cd: 1.5, aggro: 15, leash: 26, name: tt('Skuggfursten', 'The Shadow Prince'), size: 1.7 },
+  // Del 5: slutbossen. Ingen vakt – han kommer till elden på natten och är inte rädd för ljuset (sim.js stepLord)
+  morkret:     { hp: 420, sp: 3.2, reach: 3.0, dmg: 30, cd: 1.6, aggro: 99, leash: 999, name: tt('Mörkrets herre', 'The Lord of Darkness'), size: 2.6 },
 };
+
+// ---------------------------------------------------------------- huvuduppdragen (0.7.0)
+// Spelet är sex delar. Varje del har mål som räknas fram ur världen (sim.js questGoals), så att ett sparat spel
+// hamnar rätt. När alla mål i en del är klara får alla silver och nästa del börjar.
+export const CHAPTERS = [
+  { id: 'vardkasar', name: tt('Vårdkasarna', 'The Beacons'), reward: 50,
+    intro: tt('Fyra vårdkasar står ute i skogen. Tänd dem, så ser hela landet att lägret lever.', 'Four beacons stand out in the forest. Light them, and the whole land will see that the camp lives.') },
+  { id: 'skatter', name: tt('Gravhögarnas skatter', 'Treasures of the Barrows'), reward: 60,
+    intro: tt('Under gravhögarna ligger de gamlas skatter. Vättarna vaktar dem dag som natt.', 'Beneath the burial mounds lie the treasures of the old ones. Goblins guard them day and night.') },
+  { id: 'runor', name: tt('Runstenarna', 'The Rune Stones'), reward: 80,
+    intro: tt('Vid varje vårdkase står en runsten. Runorna vaknar bara i mörkret – stå vid stenen och håll ut medan skogen anfaller.', 'A rune stone stands by every beacon. The runes only wake in the dark – stand by the stone and hold out while the forest attacks.') },
+  { id: 'harskare', name: tt('Skogens härskare', 'Lords of the Forest'), reward: 120,
+    intro: tt('Fyra härskare styr skogens fyra delar. Fäll dem och bär deras eldsjälar till lägerelden.', 'Four lords rule the four parts of the forest. Defeat them and carry their fire spirits to the campfire.') },
+  { id: 'morkret', name: tt('Mörkrets herre', 'The Lord of Darkness'), reward: 200,
+    intro: tt('Skogens härskare är fällda, och mörkret har märkt det. Nästa natt kommer Mörkrets herre själv till elden.', 'The lords of the forest have fallen, and the darkness has noticed. Next night the Lord of Darkness himself comes to the fire.') },
+  { id: 'sista', name: tt('Den sista natten', 'The Last Night'), reward: 0,
+    intro: tt('Mörkret samlar sig för sista gången. Håll elden vid liv till den sista natten.', 'The darkness gathers for the last time. Keep the fire alive until the last night.') },
+];
+
+// Runstenarna (Del 3): en ritual på natten vid stenen bredvid en tänd vårdkase. Varje sten ger hela lägret en välsignelse.
+export const RUNES = [
+  { id: 'fehu', rune: 'ᚠ', name: tt('Fehu – rikedomen', 'Fehu – wealth'), desc: tt('Buskarna ger mer bär och svamparna mer mat.', 'Bushes give more berries and mushrooms more food.') },
+  { id: 'kenaz', rune: 'ᚲ', name: tt('Kenaz – facklan', 'Kenaz – the torch'), desc: tt('Elden brinner 15 % långsammare.', 'The fire burns 15% slower.') },
+  { id: 'algiz', rune: 'ᛉ', name: tt('Algiz – skyddet', 'Algiz – protection'), desc: tt('Alla tar 10 % mindre skada, och ljuset bränner väsen dubbelt så fort.', 'Everyone takes 10% less damage, and the light burns creatures twice as fast.') },
+  { id: 'sowilo', rune: 'ᛊ', name: tt('Sowilo – solen', 'Sowilo – the sun'), desc: tt('Man läker hälften så fort till i ljuset.', 'You heal half again as fast in the light.') },
+];
+export const RITE = { LEN: 8, R: 3.4, SCRAP: 4 };   // sekunder vid stenen, avstånd, skrot som offras
+
+// ---------------------------------------------------------------- vädret (0.7.0)
+// Värden bestämmer vädret och skickar det i snapshot (wx). burn = hur mycket fortare elden brinner vid full styrka
+// (en härd av sten, eldnivå 3+, tar halva), hunger = hur mycket fortare man blir hungrig, wind = hur mycket träden rör sig.
+export const WEATHER = {
+  clear: { burn: 1,    hunger: 1,    wind: 0.12, from: 1, w: 5, name: tt('Klart', 'Clear'), icon: '' },
+  wind:  { burn: 1.15, hunger: 1,    wind: 0.75, from: 2, w: 3, name: tt('Blåst', 'Wind'), icon: '💨',
+    say: tt('Det börjar blåsa. Vinden river i elden – den brinner fortare.', 'The wind is picking up. It tears at the fire – it burns faster.') },
+  fog:   { burn: 1,    hunger: 1,    wind: 0.05, from: 2, w: 2, name: tt('Dimma', 'Fog'), icon: '🌫️',
+    say: tt('Dimman sänker sig. Man ser inte långt – håll dig nära elden.', 'The fog is settling. You cannot see far – stay close to the fire.') },
+  rain:  { burn: 1.35, hunger: 1,    wind: 0.3,  from: 3, w: 3, name: tt('Regn', 'Rain'), icon: '🌧️',
+    say: tt('Det börjar regna. Elden brinner fortare – håll den matad.', 'It is starting to rain. The fire burns faster – keep it fed.') },
+  storm: { burn: 1.6,  hunger: 1.1,  wind: 1,    from: 5, w: 2, name: tt('Storm', 'Storm'), icon: '⛈️',
+    say: tt('Ett oväder drar in! Blixten kan fälla träd – och elden behöver mycket ved.', 'A storm is rolling in! Lightning can fell trees – and the fire needs a lot of wood.') },
+  snow:  { burn: 1.2,  hunger: 1.25, wind: 0.25, from: 8, w: 2, name: tt('Snö', 'Snow'), icon: '❄️',
+    say: tt('Det snöar. Kylan gör dig hungrig fortare.', 'It is snowing. The cold makes you hungry faster.') },
+};
+export const WX_KINDS = Object.keys(WEATHER);         // index skickas över nätet
+
+// ---------------------------------------------------------------- framsteg i telefonen (js/framsteg.js)
+// Rangen räknas ur erfarenhet (xp), som man får för allt man gör. Ny rang ger silver.
+export const RANKS = [
+  { xp: 0,     name: tt('Vandrare', 'Wanderer') },
+  { xp: 150,   name: tt('Vedbärare', 'Wood Carrier') },
+  { xp: 450,   name: tt('Eldvakt', 'Fire Keeper') },
+  { xp: 1000,  name: tt('Väktare', 'Warden') },
+  { xp: 2000,  name: tt('Vårdkasbärare', 'Beacon Bearer') },
+  { xp: 3600,  name: tt('Runväktare', 'Rune Warden') },
+  { xp: 6000,  name: tt('Skogens skräck', 'Terror of the Forest') },
+  { xp: 10000, name: tt('Eldens herre', 'Lord of the Fire') },
+];
+export const XP = { night: 25, kill: 2, boss: 80, beacon: 30, chapter: 150, treasure: 40, wood: 0.5, rune: 40, lord: 300, win: 1000 };
+// Bedrifter: stat ≥ n. Silver hämtas i menyn.
+export const FEATS = [
+  { id: 'n1',    stat: 'nights', n: 1,   silver: 20,  icon: '🌙', name: tt('Första natten', 'The first night'), desc: tt('Överlev en natt.', 'Survive a night.') },
+  { id: 'n10',   stat: 'nights', n: 10,  silver: 40,  icon: '🌙', name: tt('Nattvandrare', 'Night walker'), desc: tt('Överlev 10 nätter sammanlagt.', 'Survive 10 nights in total.') },
+  { id: 'n50',   stat: 'nights', n: 50,  silver: 120, icon: '🌌', name: tt('Mörkrets vän', 'Friend of the dark'), desc: tt('Överlev 50 nätter sammanlagt.', 'Survive 50 nights in total.') },
+  { id: 'b7',    stat: 'best',   n: 7,   silver: 40,  icon: '📅', name: tt('En vecka i skogen', 'A week in the forest'), desc: tt('Nå natt 7 i ett spel.', 'Reach night 7 in one game.') },
+  { id: 'b15',   stat: 'best',   n: 15,  silver: 80,  icon: '📅', name: tt('Femton nätter', 'Fifteen nights'), desc: tt('Nå natt 15 i ett spel.', 'Reach night 15 in one game.') },
+  { id: 'b40',   stat: 'best',   n: 40,  silver: 200, icon: '📅', name: tt('Skogens veteran', 'Forest veteran'), desc: tt('Nå natt 40 i ett spel.', 'Reach night 40 in one game.') },
+  { id: 'k50',   stat: 'kills',  n: 50,  silver: 40,  icon: '⚔️', name: tt('Väsenjägare', 'Creature hunter'), desc: tt('Fäll 50 väsen.', 'Defeat 50 creatures.') },
+  { id: 'k500',  stat: 'kills',  n: 500, silver: 150, icon: '⚔️', name: tt('Skogens skräck', 'Terror of the Forest'), desc: tt('Fäll 500 väsen.', 'Defeat 500 creatures.') },
+  { id: 'w300',  stat: 'wood',   n: 300, silver: 50,  icon: '🪵', name: tt('Vedhuggare', 'Woodcutter'), desc: tt('Lägg 300 ved på elden.', 'Put 300 wood on the fire.') },
+  { id: 'bc1',   stat: 'beacons', n: 1,  silver: 25,  icon: '🗼', name: tt('Det första ljuset', 'The first light'), desc: tt('Tänd en vårdkase.', 'Light a beacon.') },
+  { id: 'c1',    stat: 'chapters', n: 1, silver: 50,  icon: '📜', name: tt('Del 1 klar', 'Part 1 complete'), desc: tt('Tänd alla fyra vårdkasar.', 'Light all four beacons.') },
+  { id: 'c3',    stat: 'chapters', n: 3, silver: 100, icon: '📜', name: tt('Runornas vän', 'Friend of the runes'), desc: tt('Klara de tre första delarna.', 'Complete the first three parts.') },
+  { id: 'boss1', stat: 'bosses', n: 1,   silver: 60,  icon: '👑', name: tt('Härskarfällare', 'Lord slayer'), desc: tt('Fäll en av skogens härskare.', 'Defeat one of the lords of the forest.') },
+  { id: 'lord',  stat: 'lord',   n: 1,   silver: 250, icon: '🌑', name: tt('Ljusbringaren', 'Light bringer'), desc: tt('Besegra Mörkrets herre.', 'Defeat the Lord of Darkness.') },
+  { id: 'mp',    stat: 'together', n: 1, silver: 30,  icon: '👥', name: tt('Inte ensam', 'Not alone'), desc: tt('Överlev en natt tillsammans med en vän.', 'Survive a night together with a friend.') },
+  { id: 'win',   stat: 'wins',   n: 1,   silver: 500, icon: '🏆', name: tt('Den sista natten', 'The last night'), desc: tt('Överlev den sista natten.', 'Survive the last night.') },
+];
+// dagens gåva: dag 1–7 i rad (sedan börjar den om på 7)
+export const DAILY = [10, 15, 20, 25, 30, 40, 60];
 export const ITEMS = {
   lantern: { name: tt('Lyktan', 'The Lantern'), icon: '🏮', desc: tt('Lyser längre än facklan. Skuggor och Rået vågar inte nära.', 'Shines further than the torch. Shadows and the Rå keep their distance.') },
   mail: { name: tt('Ringbrynjan', 'The Chain Mail'), icon: '🛡️', desc: tt('Du tar 40 % mindre skada.', 'You take 40% less damage.') },
@@ -117,7 +199,7 @@ export const ITEMS = {
   amulet: { name: tt('Bärnstensamuletten', 'The Amber Amulet'), icon: '📿', desc: tt('Du läker även i mörkret.', 'You heal even in the dark.') },
 };
 
-export const CR_TYPES = ['skugga', 'troll', 'rae', 'vatte', 'rovare', 'bagskytt', 'stentroll', 'vattekung', 'raemor', 'skuggfurste'];   // index skickas över nätet
+export const CR_TYPES = ['skugga', 'troll', 'rae', 'vatte', 'rovare', 'bagskytt', 'stentroll', 'vattekung', 'raemor', 'skuggfurste', 'morkret'];   // index skickas över nätet
 export const RAE = { STALK: 0, STARE: 1, RUN: 2, FLEE: 3, AWAY: 4 };
 
 export const CRAFTS = [
