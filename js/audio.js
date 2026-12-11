@@ -1,27 +1,88 @@
-// ELDVAKT — ljud, gjorda direkt i webbläsaren (inga ljudfiler).
-let ctx = null, master = null, noiseBuf = null, fireGain = null, nightGain = null;
+// LAST FIRE — ljudet. Effekter, ambiens och musik är gjorda med våra lokala AI-modeller (tools/ljud/: Stable Audio Open
+// för effekter och ambiens, ACE-Step för musiken) och ligger i audio/*.m4a. Varje ljud har en reserv gjord direkt i
+// webbläsaren (syntes), så att spelet låter även innan filerna hunnit laddas. Råets ljud kommer från rätt håll (place).
+//
+//   sfx.boot()          skapar ljudet och börjar ladda filerna (vid start, innan någon tryckt – det är tyst tills dess)
+//   sfx.init()          vid ett tryck: sätter igång ljudet (iOS kräver en gest)
+//   sfx.music(namn)     'meny' | 'dag' | 'natt' | 'strid' | 'sista' | null – tonar över (3 s) och slingar
+//   sfx.env({...})      varje bild: elden, mörkret, vädret och om man går
+//   sfx.setVol('m'|'s', 0..1), sfx.vol('m'|'s')   musik och effekter (sparas i telefonen)
+const LS = 'eldvakt_vol_';
+const lsGet = k => { try { return localStorage.getItem(LS + k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(LS + k, v); } catch (e) { /* ok */ } };
+const VOL = { m: lsGet('m') !== null ? +lsGet('m') : 0.6, s: lsGet('s') !== null ? +lsGet('s') : 0.9 };
 
-function init() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+// filerna i audio/ (tools/ljud/valj.py skriver dem). Ett namn med flera varianter: namn_1, namn_2 …
+export const FILES = {
+  sfx: ['chop_1', 'chop_2', 'tree_fall', 'rustle_1', 'rustle_2', 'clank_1', 'clank_2', 'eat', 'feed', 'fire_up', 'beacon', 'swing_1', 'swing_2',
+    'hit_1', 'hit_2', 'hurt_1', 'hurt_2', 'down', 'poof_1', 'poof_2', 'growl_1', 'growl_2', 'goblin', 'roar', 'horn', 'twang', 'chest', 'craft', 'coins',
+    'scream', 'wolf', 'owl', 'thunder_1', 'thunder_2', 'ui_click', 'ui_open',
+    'sting_night', 'sting_dawn', 'sting_quest', 'sting_chapter', 'sting_lose'],
+  loop: ['amb_fire', 'amb_day', 'amb_night', 'amb_wind', 'amb_rain', 'amb_storm', 'steps'],
+  music: ['meny', 'dag', 'natt', 'strid', 'sista'],
+};
+
+let ctx = null, master = null, busS = null, busM = null, busA = null, noiseBuf = null;
+const buf = {};            // namn → [AudioBuffer, …] (varianterna)
+const layers = {};         // ambiensens slingor: namn → { src, g }
+let loading = null;
+
+function boot() {
+  if (ctx) return loading;
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
+  if (!AC) return Promise.resolve();
   ctx = new AC();
-  master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+  master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+  busS = ctx.createGain(); busS.gain.value = VOL.s; busS.connect(master);
+  busA = ctx.createGain(); busA.gain.value = VOL.s; busA.connect(master);
+  busM = ctx.createGain(); busM.gain.value = VOL.m; busM.connect(master);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  // eldens sprak: brus genom ett filter, styrkan sätts efter avståndet
-  const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
-  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6;
-  fireGain = ctx.createGain(); fireGain.gain.value = 0;
-  n.connect(f).connect(fireGain).connect(master); n.start();
-  // nattens dova ton
-  const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 58;
-  const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 87.5;
-  nightGain = ctx.createGain(); nightGain.gain.value = 0;
-  o.connect(nightGain); o2.connect(nightGain); nightGain.connect(master); o.start(); o2.start();
+  synthFire();
+  const one = async (name, dir) => {
+    try {
+      const r = await fetch(`audio/${dir}/${name}.m4a`);
+      if (!r.ok) return;
+      const ab = await r.arrayBuffer();
+      const b = await new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no));
+      const base = name.replace(/_\d+$/, '');
+      (buf[base] = buf[base] || []).push(b);
+    } catch (e) { /* filen saknas eller går inte att avkoda: syntesen tar över */ }
+  };
+  // effekterna först (de hörs direkt), sedan ambiensen och sist musiken
+  loading = Promise.all(FILES.sfx.map(n => one(n, 'sfx')))
+    .then(() => Promise.all(FILES.loop.map(n => one(n, 'loop'))))
+    .then(() => { startLayers(); return Promise.all(FILES.music.map(n => one(n, 'music'))); })
+    .then(() => { if (wantMusic !== undefined) { const w = wantMusic; wantMusic = undefined; curMusic = null; music(w); } });
+  // iOS stänger ljudet när appen göms: sätt igång det igen vid nästa tryck
+  addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume(); }, true);
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+  return loading;
 }
-function tone(freq, dur, type = 'sine', vol = 0.25, slide = 0, delay = 0, out = master) {
+function init() {
+  if (!ctx) boot();
+  if (ctx && ctx.state !== 'running') ctx.resume();
+}
+
+// ---------------------------------------------------------------- spela en fil
+function play(name, o = {}) {
+  const l = buf[name];
+  if (!ctx || !l || !l.length) return false;
+  const b = l[Math.floor(Math.random() * l.length)];
+  const t = ctx.currentTime + (o.delay || 0);
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = b; s.playbackRate.value = o.rate || 1 + (Math.random() - 0.5) * (o.vary ?? 0.1);
+  g.gain.value = o.vol ?? 1;
+  let out = o.out || busS;
+  if (o.pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); p.connect(out); out = p; }
+  s.connect(g).connect(out); s.start(t);
+  return true;
+}
+const duck = (k = 0.45, sec = 3) => { if (!busM) return; const t = ctx.currentTime; busM.gain.cancelScheduledValues(t); busM.gain.setTargetAtTime(VOL.m * k, t, 0.15); busM.gain.setTargetAtTime(VOL.m, t + sec, 0.8); };
+
+// ---------------------------------------------------------------- syntes (reserv, och Råets ljud från rätt håll)
+function tone(freq, dur, type = 'sine', vol = 0.25, slide = 0, delay = 0, out = busS) {
   if (!ctx) return;
   const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
@@ -29,7 +90,7 @@ function tone(freq, dur, type = 'sine', vol = 0.25, slide = 0, delay = 0, out = 
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
 }
-function noise(dur, freq, vol = 0.3, type = 'lowpass', delay = 0, out = master, attack = 0) {
+function noise(dur, freq, vol = 0.3, type = 'lowpass', delay = 0, out = busS, attack = 0) {
   if (!ctx) return;
   const t = ctx.currentTime + delay, n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
   n.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
@@ -38,19 +99,36 @@ function noise(dur, freq, vol = 0.3, type = 'lowpass', delay = 0, out = master, 
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   n.connect(f).connect(g).connect(out); n.start(t, Math.random()); n.stop(t + dur + 0.02);
 }
+// eldens sprak och nattens dova ton som reserv tills slingorna finns
+let synth = null;
+function synthFire() {
+  const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6;
+  const g = ctx.createGain(); g.gain.value = 0;
+  n.connect(f).connect(g).connect(busA); n.start();
+  synth = { fire: g };
+}
+function startLayers() {
+  for (const name of FILES.loop) {
+    const l = buf[name];
+    if (!l || layers[name]) continue;
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = l[0]; s.loop = true; g.gain.value = 0;
+    s.connect(g).connect(busA); s.start(0, Math.random() * l[0].duration);
+    layers[name] = { s, g };
+  }
+  if (layers.amb_fire && synth) { synth.fire.gain.value = 0; synth = null; }
+}
 
-// ---------------------------------------------------------------- Rået: ljud från ett håll, dämpat på avstånd
-// Varje ljud går genom ett lågpassfilter (långt bort = dovt) och en panorering (vänster/höger).
+// Råets ljud: genom ett lågpassfilter (långt bort = dovt) och en panorering (vänster/höger)
 function place(pan, d, hear) {
   const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500 + 5000 * Math.pow(Math.max(0, 1 - d / hear), 2);
-  let out = f;
-  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); f.connect(p); p.connect(master); }
-  else f.connect(master);
-  setTimeout(() => f.disconnect(), 4000);
-  return out;
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); f.connect(p); p.connect(busS); }
+  else f.connect(busS);
+  setTimeout(() => f.disconnect(), 6000);
+  return f;
 }
 function loudness(d, hear) { const k = Math.max(0, 1 - d / hear); return 0.05 + 0.95 * k * k; }
-// ett långt, sjunkande läte: två toner som slår mot varandra, med darr
 function moan(out, vol, pitch = 1) {
   const t = ctx.currentTime, dur = 2.6;
   const g = ctx.createGain(); g.gain.setValueAtTime(0.001, t);
@@ -70,23 +148,88 @@ function moan(out, vol, pitch = 1) {
 }
 const raeState = new Map();
 
+// ---------------------------------------------------------------- musiken: övertoning och slinga
+let curMusic = null, wantMusic, musicGen = 0;
+function music(name) {
+  if (!ctx) { wantMusic = name; return; }
+  wantMusic = undefined;
+  if (curMusic && curMusic.name === name) return;
+  const old = curMusic, t = ctx.currentTime;
+  if (old) { old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, 0.9); old.s.stop(t + 4); clearTimeout(old.next); }
+  curMusic = null;
+  if (!name) return;
+  if (!buf[name]) { wantMusic = name; return; }     // laddas fortfarande: spelas när den är klar
+  const gen = ++musicGen;
+  const start = (fade) => {
+    if (gen !== musicGen) return;
+    const b = buf[name][0], s = ctx.createBufferSource(), g = ctx.createGain(), t0 = ctx.currentTime;
+    s.buffer = b; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(1, t0 + fade);
+    s.connect(g).connect(busM); s.start(t0);
+    const prev = curMusic;
+    if (prev) { prev.g.gain.setTargetAtTime(0, t0, 1.2); prev.s.stop(t0 + 6); }
+    curMusic = { name, s, g, next: setTimeout(() => start(4), Math.max(5, b.duration - 5) * 1000) };
+  };
+  start(3);
+}
+
+// ---------------------------------------------------------------- miljön, varje bild
+let nightT = 20, lastEnv = 0;
+function env(o) {
+  if (!ctx) return;
+  const t = ctx.currentTime, set = (name, v, k = 0.35) => { const l = layers[name]; if (l) l.g.gain.setTargetAtTime(v, t, k); };
+  const wet = Math.max(o.rain || 0, o.storm || 0);
+  set('amb_fire', (o.fire || 0) * 1.1, 0.15);
+  set('amb_day', (1 - o.dark) * 0.32 * (1 - wet * 0.7) * (1 - (o.snow || 0) * 0.6));
+  set('amb_night', o.dark * 0.3 * (1 - wet * 0.6));
+  set('amb_wind', Math.min(1, (o.wind || 0) * 0.55 + (o.snow || 0) * 0.25), 0.8);
+  set('amb_rain', (o.rain || 0) * 0.55, 0.8);
+  set('amb_storm', (o.storm || 0) * 0.6, 0.8);
+  set('steps', o.moving ? 0.3 : 0, 0.06);
+  if (synth) synth.fire.gain.setTargetAtTime((o.fire || 0) * 0.16 * (0.75 + Math.random() * 0.5), t, 0.08);
+  // nattens djur långt bort: en uggla eller en varg då och då
+  const dt = lastEnv ? Math.min(0.2, t - lastEnv) : 0; lastEnv = t;
+  if (o.dark > 0.6 && !wet && (nightT -= dt) <= 0) {
+    nightT = 25 + Math.random() * 40;
+    play(Math.random() < 0.6 ? 'owl' : 'wolf', { vol: 0.22 + Math.random() * 0.15, pan: Math.random() * 1.6 - 0.8, out: busA });
+  }
+}
+
+function setVol(k, v) {
+  VOL[k] = Math.max(0, Math.min(1, v)); lsSet(k, VOL[k]);
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  if (k === 'm') busM.gain.setTargetAtTime(VOL.m, t, 0.05);
+  else { busS.gain.setTargetAtTime(VOL.s, t, 0.05); busA.gain.setTargetAtTime(VOL.s, t, 0.05); }
+}
+
 export const sfx = {
-  init,
-  chop() { noise(0.09, 1800, 0.35); tone(150, 0.12, 'triangle', 0.3, -70); },
-  fall() { noise(0.35, 500, 0.4); tone(90, 0.3, 'triangle', 0.3, -50); },
-  clank() { tone(520, 0.08, 'square', 0.12, -200); noise(0.07, 4000, 0.2, 'highpass'); },
-  pick() { tone(620, 0.08, 'sine', 0.2, 250); tone(930, 0.1, 'sine', 0.16, 150, 0.07); },
-  eat() { tone(300, 0.07, 'square', 0.1, -80); tone(260, 0.07, 'square', 0.1, -80, 0.1); },
-  feed() { noise(0.5, 1200, 0.35); tone(110, 0.4, 'sawtooth', 0.12, 120); },
-  hurt() { tone(170, 0.22, 'sawtooth', 0.28, -90); noise(0.12, 700, 0.3); },
-  hit() { noise(0.1, 900, 0.35); tone(110, 0.1, 'square', 0.15, -40); },
-  growl() { tone(70, 0.5, 'sawtooth', 0.16, -25); },
-  poof() { noise(0.4, 600, 0.3); tone(240, 0.35, 'sine', 0.12, -180); },
-  lvl() { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.28, 'triangle', 0.2, 0, i * 0.11)); },
-  beacon() { [330, 440, 554, 659, 880].forEach((f, i) => tone(f, 0.4, 'triangle', 0.2, 0, i * 0.13)); },
-  night() { tone(196, 1.2, 'sine', 0.2, -70); tone(147, 1.4, 'sine', 0.16, -50, 0.3); },
-  day() { [523, 659, 784].forEach((f, i) => tone(f, 0.35, 'sine', 0.16, 0, i * 0.16)); },
-  build() { tone(440, 0.1, 'square', 0.12); tone(660, 0.16, 'square', 0.12, 0, 0.1); },
+  boot, init, music, env, setVol, vol: k => VOL[k], play,
+  loaded: () => Object.keys(buf).length,
+  ui() { play('ui_click', { vol: 0.5, vary: 0.04 }) || tone(660, 0.05, 'triangle', 0.08); },
+  uiOpen() { play('ui_open', { vol: 0.45 }) || noise(0.12, 2400, 0.08, 'bandpass'); },
+  chop() { play('chop', { vol: 0.8 }) || (noise(0.09, 1800, 0.35), tone(150, 0.12, 'triangle', 0.3, -70)); },
+  fall() { play('tree_fall', { vol: 0.75 }) || (noise(0.35, 500, 0.4), tone(90, 0.3, 'triangle', 0.3, -50)); },
+  clank() { play('clank', { vol: 0.7 }) || (tone(520, 0.08, 'square', 0.12, -200), noise(0.07, 4000, 0.2, 'highpass')); },
+  pick() { play('rustle', { vol: 0.6 }); tone(620, 0.08, 'sine', 0.12, 250); tone(930, 0.1, 'sine', 0.1, 150, 0.07); },
+  eat() { play('eat', { vol: 0.7 }) || (tone(300, 0.07, 'square', 0.1, -80), tone(260, 0.07, 'square', 0.1, -80, 0.1)); },
+  feed() { play('feed', { vol: 0.8 }) || (noise(0.5, 1200, 0.35), tone(110, 0.4, 'sawtooth', 0.12, 120)); },
+  swing() { play('swing', { vol: 0.45, vary: 0.2 }); },
+  hurt() { play('hurt', { vol: 0.85 }) || (tone(170, 0.22, 'sawtooth', 0.28, -90), noise(0.12, 700, 0.3)); },
+  down() { play('down', { vol: 0.8 }); },
+  hit() { play('hit', { vol: 0.7 }) || (noise(0.1, 900, 0.35), tone(110, 0.1, 'square', 0.15, -40)); },
+  growl(kind) { play(kind === 'vatte' || kind === 'vattekung' ? 'goblin' : 'growl', { vol: 0.5, vary: 0.25 }) || tone(70, 0.5, 'sawtooth', 0.16, -25); },
+  poof() { play('poof', { vol: 0.6 }) || (noise(0.4, 600, 0.3), tone(240, 0.35, 'sine', 0.12, -180)); },
+  lvl() { play('fire_up', { vol: 0.9 }); [392, 523, 659, 784].forEach((f, i) => tone(f, 0.28, 'triangle', 0.1, 0, i * 0.11)); },
+  beacon() { play('beacon', { vol: 0.9 }) || [330, 440, 554, 659, 880].forEach((f, i) => tone(f, 0.4, 'triangle', 0.2, 0, i * 0.13)); },
+  chest() { play('chest', { vol: 0.8 }) || this.beacon(); },
+  coins() { play('coins', { vol: 0.5 }); },
+  night() { duck(0.3, 4); play('sting_night', { vol: 0.85, vary: 0 }) || (tone(196, 1.2, 'sine', 0.2, -70), tone(147, 1.4, 'sine', 0.16, -50, 0.3)); },
+  day() { duck(0.3, 4); play('sting_dawn', { vol: 0.8, vary: 0 }) || [523, 659, 784].forEach((f, i) => tone(f, 0.35, 'sine', 0.16, 0, i * 0.16)); },
+  quest() { duck(0.25, 4); play('sting_quest', { vol: 0.9, vary: 0 }) || [392, 523, 659, 784].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, 0, i * 0.12)); },
+  chapter() { duck(0.15, 7); play('sting_chapter', { vol: 0.95, vary: 0 }) || [330, 440, 554, 659, 880].forEach((f, i) => tone(f, 0.5, 'triangle', 0.2, 0, i * 0.15)); },
+  lose() { music(null); play('sting_lose', { vol: 0.9, vary: 0 }); },
+  build() { play('craft', { vol: 0.8 }) || (tone(440, 0.1, 'square', 0.12), tone(660, 0.16, 'square', 0.12, 0, 0.1)); },
+  thunder(d) { const v = Math.max(0.25, 1 - d / 90); play('thunder', { vol: v, delay: Math.min(2.2, d / 70), vary: 0.15 }) || noise(2.5, 200, 0.5 * v, 'lowpass', Math.min(2.2, d / 70), busS, 0.05); },
   // anropas varje bild med alla Rån: {id, d (meter), pan (-1..1), st}
   rae(list) {
     if (!ctx) return;
@@ -129,8 +272,9 @@ export const sfx = {
   raeStare(pan, d) { if (!ctx) return; const o = place(pan, d, 75); tone(46, 2.2, 'sine', 0.5 * loudness(d, 75), -8, 0, o); noise(0.5, 5200, 0.12 * loudness(d, 75), 'highpass', 0.05, o, 0.3); },
   raeRun(pan, d) {                                        // skriket när det börjar rusa
     if (!ctx) return;
-    const o = place(pan, d, 75), v = loudness(d, 75), t = ctx.currentTime;
-    const os = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
+    const o = place(pan, d, 75), v = loudness(d, 75);
+    if (play('scream', { out: o, vol: 0.9 * v, vary: 0.15 })) return;
+    const t = ctx.currentTime, os = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
     os.type = 'sawtooth'; os.frequency.setValueAtTime(260, t); os.frequency.exponentialRampToValueAtTime(880, t + 0.35); os.frequency.exponentialRampToValueAtTime(180, t + 1.1);
     bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = 0.9;
     g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.5 * v, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
@@ -138,12 +282,9 @@ export const sfx = {
     noise(0.9, 2200, 0.35 * v, 'bandpass', 0, o, 0.05);
   },
   raeShy(pan, d) { if (!ctx) return; moan(place(pan, d, 75), 0.3 * loudness(d, 75), 1.35); },
-  horn() { tone(98, 1.6, 'sawtooth', 0.14, 6); tone(147, 1.4, 'sawtooth', 0.08, 4, 0.05); noise(1.2, 400, 0.08, 'lowpass', 0, master, 0.3); },
-  twang() { tone(420, 0.12, 'triangle', 0.14, -260); noise(0.08, 3500, 0.12, 'highpass'); },
-  roar() { tone(55, 0.9, 'sawtooth', 0.22, -18); noise(0.8, 300, 0.3, 'lowpass', 0, master, 0.1); },
-  ambience(fireVol, nightVol) {
-    if (!ctx) return;
-    fireGain.gain.setTargetAtTime(fireVol * (0.75 + Math.random() * 0.5), ctx.currentTime, 0.08);
-    nightGain.gain.setTargetAtTime(nightVol, ctx.currentTime, 0.5);
-  },
+  horn() { play('horn', { vol: 0.85, vary: 0.05 }) || (tone(98, 1.6, 'sawtooth', 0.14, 6), tone(147, 1.4, 'sawtooth', 0.08, 4, 0.05), noise(1.2, 400, 0.08, 'lowpass', 0, busS, 0.3)); },
+  twang() { play('twang', { vol: 0.6 }) || (tone(420, 0.12, 'triangle', 0.14, -260), noise(0.08, 3500, 0.12, 'highpass')); },
+  roar() { play('roar', { vol: 0.85 }) || (tone(55, 0.9, 'sawtooth', 0.22, -18), noise(0.8, 300, 0.3, 'lowpass', 0, busS, 0.1)); },
+  // äldre anrop (före 0.7.0)
+  ambience(fireVol, nightVol) { env({ fire: fireVol / 0.16, dark: nightVol ? 1 : 0 }); },
 };

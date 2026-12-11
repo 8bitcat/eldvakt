@@ -1,0 +1,1450 @@
+{
+ "chop": [
+  {
+   "fil": "chop_1.wav",
+   "poang": 0.616,
+   "mal": 0.638,
+   "klass": "Crack",
+   "tal": 0.02,
+   "musik": 0.006
+  },
+  {
+   "fil": "chop_3.wav",
+   "poang": 0.217,
+   "mal": 0.239,
+   "klass": "Crack",
+   "tal": 0.021,
+   "musik": 0.005
+  },
+  {
+   "fil": "chop_4.wav",
+   "poang": 0.186,
+   "mal": 0.212,
+   "klass": "Crack",
+   "tal": 0.023,
+   "musik": 0.009
+  },
+  {
+   "fil": "chop_2.wav",
+   "poang": 0.123,
+   "mal": 0.14,
+   "klass": "Crack",
+   "tal": 0.015,
+   "musik": 0.007
+  }
+ ],
+ "tree_fall": [
+  {
+   "fil": "tree_fall_1.wav",
+   "poang": 0.32,
+   "mal": 0.325,
+   "klass": "Crack",
+   "tal": 0.004,
+   "musik": 0.002
+  },
+  {
+   "fil": "tree_fall_4.wav",
+   "poang": 0.305,
+   "mal": 0.313,
+   "klass": "Crack",
+   "tal": 0.006,
+   "musik": 0.003
+  },
+  {
+   "fil": "tree_fall_2.wav",
+   "poang": 0.286,
+   "mal": 0.292,
+   "klass": "Crack",
+   "tal": 0.005,
+   "musik": 0.002
+  },
+  {
+   "fil": "tree_fall_3.wav",
+   "poang": 0.233,
+   "mal": 0.237,
+   "klass": "Crack",
+   "tal": 0.003,
+   "musik": 0.002
+  }
+ ],
+ "rustle": [
+  {
+   "fil": "rustle_1.wav",
+   "poang": 0.063,
+   "mal": 0.086,
+   "klass": "Crunch",
+   "tal": 0.021,
+   "musik": 0.006
+  },
+  {
+   "fil": "rustle_4.wav",
+   "poang": 0.004,
+   "mal": 0.021,
+   "klass": "Crunch",
+   "tal": 0.011,
+   "musik": 0.012
+  },
+  {
+   "fil": "rustle_3.wav",
+   "poang": -0.007,
+   "mal": 0.004,
+   "klass": "Rustle",
+   "tal": 0.008,
+   "musik": 0.005
+  },
+  {
+   "fil": "rustle_2.wav",
+   "poang": -0.017,
+   "mal": 0.001,
+   "klass": "Rattle",
+   "tal": 0.014,
+   "musik": 0.009
+  }
+ ],
+ "clank": [
+  {
+   "fil": "clank_3.wav",
+   "poang": 0.222,
+   "mal": 0.241,
+   "klass": "Chink, clink",
+   "tal": 0.016,
+   "musik": 0.008
+  },
+  {
+   "fil": "clank_1.wav",
+   "poang": 0.174,
+   "mal": 0.19,
+   "klass": "Chink, clink",
+   "tal": 0.014,
+   "musik": 0.006
+  },
+  {
+   "fil": "clank_2.wav",
+   "poang": 0.173,
+   "mal": 0.185,
+   "klass": "Chink, clink",
+   "tal": 0.008,
+   "musik": 0.008
+  },
+  {
+   "fil": "clank_4.wav",
+   "poang": 0.148,
+   "mal": 0.164,
+   "klass": "Chink, clink",
+   "tal": 0.012,
+   "musik": 0.009
+  }
+ ],
+ "eat": [
+  {
+   "fil": "eat_2.wav",
+   "poang": 0.614,
+   "mal": 0.633,
+   "klass": "Crunch",
+   "tal": 0.017,
+   "musik": 0.005
+  },
+  {
+   "fil": "eat_3.wav",
+   "poang": 0.553,
+   "mal": 0.566,
+   "klass": "Crunch",
+   "tal": 0.011,
+   "musik": 0.005
+  },
+  {
+   "fil": "eat_1.wav",
+   "poang": 0.545,
+   "mal": 0.561,
+   "klass": "Crunch",
+   "tal": 0.012,
+   "musik": 0.008
+  },
+  {
+   "fil": "eat_4.wav",
+   "poang": 0.458,
+   "mal": 0.469,
+   "klass": "Crunch",
+   "tal": 0.009,
+   "musik": 0.005
+  }
+ ],
+ "feed": [
+  {
+   "fil": "feed_3.wav",
+   "poang": 0.066,
+   "mal": 0.079,
+   "klass": "Crackle",
+   "tal": 0.011,
+   "musik": 0.005
+  },
+  {
+   "fil": "feed_4.wav",
+   "poang": 0.01,
+   "mal": 0.017,
+   "klass": "Crackle",
+   "tal": 0.004,
+   "musik": 0.004
+  },
+  {
+   "fil": "feed_2.wav",
+   "poang": 0.007,
+   "mal": 0.015,
+   "klass": "Crackle",
+   "tal": 0.005,
+   "musik": 0.007
+  },
+  {
+   "fil": "feed_1.wav",
+   "poang": -0.001,
+   "mal": 0.009,
+   "klass": "Crackle",
+   "tal": 0.009,
+   "musik": 0.005
+  }
+ ],
+ "fire_up": [
+  {
+   "fil": "fire_up_1.wav",
+   "poang": 0.181,
+   "mal": 0.19,
+   "klass": "Gunshot, gunfire",
+   "tal": 0.01,
+   "musik": 0.001
+  },
+  {
+   "fil": "fire_up_3.wav",
+   "poang": 0.063,
+   "mal": 0.07,
+   "klass": "Crackle",
+   "tal": 0.006,
+   "musik": 0.003
+  },
+  {
+   "fil": "fire_up_4.wav",
+   "poang": 0.032,
+   "mal": 0.043,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.007,
+   "musik": 0.009
+  },
+  {
+   "fil": "fire_up_2.wav",
+   "poang": 0.024,
+   "mal": 0.04,
+   "klass": "Crackle",
+   "tal": 0.011,
+   "musik": 0.01
+  }
+ ],
+ "beacon": [
+  {
+   "fil": "beacon_4.wav",
+   "poang": 0.07,
+   "mal": 0.09,
+   "klass": "Artillery fire",
+   "tal": 0.015,
+   "musik": 0.011
+  },
+  {
+   "fil": "beacon_1.wav",
+   "poang": 0.015,
+   "mal": 0.03,
+   "klass": "Artillery fire",
+   "tal": 0.011,
+   "musik": 0.009
+  },
+  {
+   "fil": "beacon_2.wav",
+   "poang": 0.013,
+   "mal": 0.025,
+   "klass": "Artillery fire",
+   "tal": 0.008,
+   "musik": 0.006
+  },
+  {
+   "fil": "beacon_3.wav",
+   "poang": -0.038,
+   "mal": 0.006,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.03,
+   "musik": 0.028
+  }
+ ],
+ "swing": [
+  {
+   "fil": "swing_3.wav",
+   "poang": 0.14,
+   "mal": 0.156,
+   "klass": "Whack, thwack",
+   "tal": 0.008,
+   "musik": 0.014
+  },
+  {
+   "fil": "swing_2.wav",
+   "poang": 0.122,
+   "mal": 0.137,
+   "klass": "Whack, thwack",
+   "tal": 0.01,
+   "musik": 0.009
+  },
+  {
+   "fil": "swing_1.wav",
+   "poang": 0.038,
+   "mal": 0.062,
+   "klass": "Whack, thwack",
+   "tal": 0.012,
+   "musik": 0.021
+  },
+  {
+   "fil": "swing_4.wav",
+   "poang": 0.001,
+   "mal": 0.041,
+   "klass": "Whack, thwack",
+   "tal": 0.007,
+   "musik": 0.057
+  }
+ ],
+ "hit": [
+  {
+   "fil": "hit_4.wav",
+   "poang": 0.372,
+   "mal": 0.378,
+   "klass": "Slap, smack",
+   "tal": 0.003,
+   "musik": 0.005
+  },
+  {
+   "fil": "hit_1.wav",
+   "poang": 0.298,
+   "mal": 0.303,
+   "klass": "Slap, smack",
+   "tal": 0.003,
+   "musik": 0.004
+  },
+  {
+   "fil": "hit_2.wav",
+   "poang": 0.289,
+   "mal": 0.295,
+   "klass": "Slap, smack",
+   "tal": 0.004,
+   "musik": 0.004
+  },
+  {
+   "fil": "hit_3.wav",
+   "poang": -0.011,
+   "mal": 0.001,
+   "klass": "Bang",
+   "tal": 0.008,
+   "musik": 0.008
+  }
+ ],
+ "hurt": [
+  {
+   "fil": "hurt_2.wav",
+   "poang": 0.306,
+   "mal": 0.313,
+   "klass": "Slap, smack",
+   "tal": 0.004,
+   "musik": 0.006
+  },
+  {
+   "fil": "hurt_3.wav",
+   "poang": 0.273,
+   "mal": 0.279,
+   "klass": "Slap, smack",
+   "tal": 0.003,
+   "musik": 0.006
+  },
+  {
+   "fil": "hurt_1.wav",
+   "poang": 0.266,
+   "mal": 0.271,
+   "klass": "Slap, smack",
+   "tal": 0.003,
+   "musik": 0.005
+  },
+  {
+   "fil": "hurt_4.wav",
+   "poang": 0.189,
+   "mal": 0.206,
+   "klass": "Bang",
+   "tal": 0.008,
+   "musik": 0.015
+  }
+ ],
+ "down": [
+  {
+   "fil": "down_3.wav",
+   "poang": 0.484,
+   "mal": 0.498,
+   "klass": "Bang",
+   "tal": 0.007,
+   "musik": 0.013
+  },
+  {
+   "fil": "down_4.wav",
+   "poang": 0.152,
+   "mal": 0.169,
+   "klass": "Bang",
+   "tal": 0.014,
+   "musik": 0.006
+  },
+  {
+   "fil": "down_1.wav",
+   "poang": 0.055,
+   "mal": 0.07,
+   "klass": "Bang",
+   "tal": 0.01,
+   "musik": 0.011
+  },
+  {
+   "fil": "down_2.wav",
+   "poang": 0.05,
+   "mal": 0.063,
+   "klass": "Thunk",
+   "tal": 0.011,
+   "musik": 0.005
+  }
+ ],
+ "poof": [
+  {
+   "fil": "poof_1.wav",
+   "poang": 0.188,
+   "mal": 0.203,
+   "klass": "Hiss",
+   "tal": 0.011,
+   "musik": 0.009
+  },
+  {
+   "fil": "poof_3.wav",
+   "poang": 0.184,
+   "mal": 0.199,
+   "klass": "Hiss",
+   "tal": 0.01,
+   "musik": 0.01
+  },
+  {
+   "fil": "poof_2.wav",
+   "poang": 0.157,
+   "mal": 0.179,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.018,
+   "musik": 0.008
+  },
+  {
+   "fil": "poof_4.wav",
+   "poang": 0.059,
+   "mal": 0.075,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.012,
+   "musik": 0.009
+  }
+ ],
+ "growl": [
+  {
+   "fil": "growl_1.wav",
+   "poang": 0.034,
+   "mal": 0.078,
+   "klass": "Roar",
+   "tal": 0.042,
+   "musik": 0.01
+  },
+  {
+   "fil": "growl_2.wav",
+   "poang": -0.004,
+   "mal": 0.022,
+   "klass": "Roar",
+   "tal": 0.023,
+   "musik": 0.01
+  },
+  {
+   "fil": "growl_4.wav",
+   "poang": -0.016,
+   "mal": 0.003,
+   "klass": "Roar",
+   "tal": 0.019,
+   "musik": 0.005
+  },
+  {
+   "fil": "growl_3.wav",
+   "poang": -0.041,
+   "mal": 0.007,
+   "klass": "Roar",
+   "tal": 0.05,
+   "musik": 0.004
+  }
+ ],
+ "goblin": [
+  {
+   "fil": "goblin_2.wav",
+   "poang": -0.005,
+   "mal": 0.005,
+   "klass": "Growling",
+   "tal": 0.009,
+   "musik": 0.003
+  },
+  {
+   "fil": "goblin_5.wav",
+   "poang": -0.025,
+   "mal": 0.001,
+   "klass": "Screaming",
+   "tal": 0.027,
+   "musik": 0.004
+  },
+  {
+   "fil": "goblin_1.wav",
+   "poang": -0.03,
+   "mal": 0.001,
+   "klass": "Growling",
+   "tal": 0.029,
+   "musik": 0.009
+  },
+  {
+   "fil": "goblin_3.wav",
+   "poang": -0.064,
+   "mal": 0.001,
+   "klass": "Growling",
+   "tal": 0.06,
+   "musik": 0.018
+  },
+  {
+   "fil": "goblin_6.wav",
+   "poang": -0.07,
+   "mal": 0.0,
+   "klass": "Squeal",
+   "tal": 0.074,
+   "musik": 0.007
+  },
+  {
+   "fil": "goblin_4.wav",
+   "poang": -0.096,
+   "mal": 0.003,
+   "klass": "Screaming",
+   "tal": 0.104,
+   "musik": 0.009
+  }
+ ],
+ "roar": [
+  {
+   "fil": "roar_4.wav",
+   "poang": 0.265,
+   "mal": 0.285,
+   "klass": "Roar",
+   "tal": 0.018,
+   "musik": 0.006
+  },
+  {
+   "fil": "roar_3.wav",
+   "poang": 0.163,
+   "mal": 0.183,
+   "klass": "Roar",
+   "tal": 0.014,
+   "musik": 0.012
+  },
+  {
+   "fil": "roar_1.wav",
+   "poang": 0.1,
+   "mal": 0.125,
+   "klass": "Roar",
+   "tal": 0.018,
+   "musik": 0.014
+  },
+  {
+   "fil": "roar_2.wav",
+   "poang": -0.022,
+   "mal": 0.017,
+   "klass": "Roar",
+   "tal": 0.008,
+   "musik": 0.052
+  }
+ ],
+ "horn": [
+  {
+   "fil": "horn_3.wav",
+   "poang": 0.146,
+   "mal": 0.425,
+   "klass": "Foghorn",
+   "tal": 0.008,
+   "musik": 0.453
+  },
+  {
+   "fil": "horn_2.wav",
+   "poang": -0.014,
+   "mal": 0.033,
+   "klass": "Brass instrument",
+   "tal": 0.002,
+   "musik": 0.074
+  },
+  {
+   "fil": "horn_4.wav",
+   "poang": -0.078,
+   "mal": 0.022,
+   "klass": "Foghorn",
+   "tal": 0.006,
+   "musik": 0.156
+  },
+  {
+   "fil": "horn_1.wav",
+   "poang": -0.265,
+   "mal": 0.054,
+   "klass": "Foghorn",
+   "tal": 0.003,
+   "musik": 0.527
+  }
+ ],
+ "twang": [
+  {
+   "fil": "twang_3.wav",
+   "poang": 0.015,
+   "mal": 0.024,
+   "klass": "Arrow",
+   "tal": 0.006,
+   "musik": 0.005
+  },
+  {
+   "fil": "twang_2.wav",
+   "poang": -0.004,
+   "mal": 0.011,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.007,
+   "musik": 0.014
+  },
+  {
+   "fil": "twang_4.wav",
+   "poang": -0.004,
+   "mal": 0.004,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.005,
+   "musik": 0.006
+  },
+  {
+   "fil": "twang_1.wav",
+   "poang": -0.006,
+   "mal": 0.007,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.009,
+   "musik": 0.009
+  }
+ ],
+ "chest": [
+  {
+   "fil": "chest_4.wav",
+   "poang": 0.31,
+   "mal": 0.33,
+   "klass": "Coin (dropping)",
+   "tal": 0.017,
+   "musik": 0.007
+  },
+  {
+   "fil": "chest_2.wav",
+   "poang": 0.13,
+   "mal": 0.136,
+   "klass": "Coin (dropping)",
+   "tal": 0.006,
+   "musik": 0.002
+  },
+  {
+   "fil": "chest_1.wav",
+   "poang": 0.121,
+   "mal": 0.134,
+   "klass": "Coin (dropping)",
+   "tal": 0.012,
+   "musik": 0.005
+  },
+  {
+   "fil": "chest_3.wav",
+   "poang": 0.078,
+   "mal": 0.085,
+   "klass": "Coin (dropping)",
+   "tal": 0.006,
+   "musik": 0.003
+  }
+ ],
+ "craft": [
+  {
+   "fil": "craft_1.wav",
+   "poang": 0.394,
+   "mal": 0.401,
+   "klass": "Knock",
+   "tal": 0.004,
+   "musik": 0.004
+  },
+  {
+   "fil": "craft_3.wav",
+   "poang": 0.349,
+   "mal": 0.362,
+   "klass": "Knock",
+   "tal": 0.009,
+   "musik": 0.007
+  },
+  {
+   "fil": "craft_4.wav",
+   "poang": 0.036,
+   "mal": 0.044,
+   "klass": "Hammer",
+   "tal": 0.005,
+   "musik": 0.004
+  },
+  {
+   "fil": "craft_2.wav",
+   "poang": 0.034,
+   "mal": 0.044,
+   "klass": "Knock",
+   "tal": 0.009,
+   "musik": 0.003
+  }
+ ],
+ "coins": [
+  {
+   "fil": "coins_2.wav",
+   "poang": 0.838,
+   "mal": 0.849,
+   "klass": "Coin (dropping)",
+   "tal": 0.005,
+   "musik": 0.012
+  },
+  {
+   "fil": "coins_4.wav",
+   "poang": 0.455,
+   "mal": 0.468,
+   "klass": "Coin (dropping)",
+   "tal": 0.011,
+   "musik": 0.006
+  },
+  {
+   "fil": "coins_1.wav",
+   "poang": 0.08,
+   "mal": 0.153,
+   "klass": "Coin (dropping)",
+   "tal": 0.021,
+   "musik": 0.09
+  },
+  {
+   "fil": "coins_3.wav",
+   "poang": 0.038,
+   "mal": 0.094,
+   "klass": "Coin (dropping)",
+   "tal": 0.018,
+   "musik": 0.066
+  }
+ ],
+ "scream": [
+  {
+   "fil": "scream_1.wav",
+   "poang": 0.74,
+   "mal": 0.754,
+   "klass": "Screaming",
+   "tal": 0.011,
+   "musik": 0.008
+  },
+  {
+   "fil": "scream_4.wav",
+   "poang": 0.272,
+   "mal": 0.288,
+   "klass": "Screaming",
+   "tal": 0.016,
+   "musik": 0.002
+  },
+  {
+   "fil": "scream_2.wav",
+   "poang": 0.067,
+   "mal": 0.078,
+   "klass": "Screaming",
+   "tal": 0.011,
+   "musik": 0.002
+  },
+  {
+   "fil": "scream_3.wav",
+   "poang": 0.042,
+   "mal": 0.05,
+   "klass": "Squeal",
+   "tal": 0.007,
+   "musik": 0.004
+  }
+ ],
+ "wolf": [
+  {
+   "fil": "wolf_4.wav",
+   "poang": 0.919,
+   "mal": 0.925,
+   "klass": "Howl",
+   "tal": 0.005,
+   "musik": 0.004
+  },
+  {
+   "fil": "wolf_2.wav",
+   "poang": 0.905,
+   "mal": 0.913,
+   "klass": "Howl",
+   "tal": 0.006,
+   "musik": 0.003
+  },
+  {
+   "fil": "wolf_3.wav",
+   "poang": 0.9,
+   "mal": 0.908,
+   "klass": "Howl",
+   "tal": 0.005,
+   "musik": 0.005
+  },
+  {
+   "fil": "wolf_1.wav",
+   "poang": 0.899,
+   "mal": 0.905,
+   "klass": "Howl",
+   "tal": 0.004,
+   "musik": 0.004
+  }
+ ],
+ "owl": [
+  {
+   "fil": "owl_1.wav",
+   "poang": 0.76,
+   "mal": 0.771,
+   "klass": "Owl",
+   "tal": 0.008,
+   "musik": 0.006
+  },
+  {
+   "fil": "owl_3.wav",
+   "poang": 0.71,
+   "mal": 0.713,
+   "klass": "Owl",
+   "tal": 0.003,
+   "musik": 0.002
+  },
+  {
+   "fil": "owl_2.wav",
+   "poang": 0.448,
+   "mal": 0.451,
+   "klass": "Owl",
+   "tal": 0.003,
+   "musik": 0.002
+  },
+  {
+   "fil": "owl_4.wav",
+   "poang": 0.16,
+   "mal": 0.166,
+   "klass": "Fowl",
+   "tal": 0.004,
+   "musik": 0.004
+  }
+ ],
+ "thunder": [
+  {
+   "fil": "thunder_4.wav",
+   "poang": 0.481,
+   "mal": 0.484,
+   "klass": "Thunder",
+   "tal": 0.002,
+   "musik": 0.003
+  },
+  {
+   "fil": "thunder_1.wav",
+   "poang": 0.267,
+   "mal": 0.27,
+   "klass": "Thunder",
+   "tal": 0.002,
+   "musik": 0.002
+  },
+  {
+   "fil": "thunder_2.wav",
+   "poang": 0.255,
+   "mal": 0.258,
+   "klass": "Thunder",
+   "tal": 0.002,
+   "musik": 0.003
+  },
+  {
+   "fil": "thunder_3.wav",
+   "poang": 0.177,
+   "mal": 0.183,
+   "klass": "Thunder",
+   "tal": 0.005,
+   "musik": 0.003
+  }
+ ],
+ "ui_click": [
+  {
+   "fil": "ui_click_2.wav",
+   "poang": -0.01,
+   "mal": 0.006,
+   "klass": "Tick",
+   "tal": 0.011,
+   "musik": 0.01
+  },
+  {
+   "fil": "ui_click_4.wav",
+   "poang": -0.011,
+   "mal": 0.001,
+   "klass": "Wood",
+   "tal": 0.008,
+   "musik": 0.008
+  },
+  {
+   "fil": "ui_click_1.wav",
+   "poang": -0.025,
+   "mal": 0.005,
+   "klass": "Wood",
+   "tal": 0.019,
+   "musik": 0.023
+  },
+  {
+   "fil": "ui_click_3.wav",
+   "poang": -0.028,
+   "mal": 0.002,
+   "klass": "Wood block",
+   "tal": 0.022,
+   "musik": 0.017
+  }
+ ],
+ "ui_open": [
+  {
+   "fil": "ui_open_3.wav",
+   "poang": 0.021,
+   "mal": 0.027,
+   "klass": "Shuffling cards",
+   "tal": 0.005,
+   "musik": 0.004
+  },
+  {
+   "fil": "ui_open_1.wav",
+   "poang": 0.005,
+   "mal": 0.011,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.004,
+   "musik": 0.005
+  },
+  {
+   "fil": "ui_open_4.wav",
+   "poang": 0.004,
+   "mal": 0.012,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.004,
+   "musik": 0.007
+  },
+  {
+   "fil": "ui_open_2.wav",
+   "poang": -0.019,
+   "mal": 0.011,
+   "klass": "Whoosh, swoosh, swish",
+   "tal": 0.028,
+   "musik": 0.006
+  }
+ ],
+ "sting_night": [
+  {
+   "fil": "sting_night_1.wav",
+   "poang": 0.108,
+   "mal": 0.112,
+   "klass": "Music",
+   "tal": 0.005,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_night_3.wav",
+   "poang": 0.094,
+   "mal": 0.097,
+   "klass": "Music",
+   "tal": 0.004,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_night_2.wav",
+   "poang": 0.073,
+   "mal": 0.077,
+   "klass": "Music",
+   "tal": 0.005,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_night_4.wav",
+   "poang": 0.013,
+   "mal": 0.018,
+   "klass": "Music",
+   "tal": 0.005,
+   "musik": 0.0
+  }
+ ],
+ "sting_dawn": [
+  {
+   "fil": "sting_dawn_3.wav",
+   "poang": 0.858,
+   "mal": 0.862,
+   "klass": "Music",
+   "tal": 0.005,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_dawn_4.wav",
+   "poang": 0.837,
+   "mal": 0.842,
+   "klass": "Music",
+   "tal": 0.006,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_dawn_2.wav",
+   "poang": 0.815,
+   "mal": 0.82,
+   "klass": "Music",
+   "tal": 0.006,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_dawn_1.wav",
+   "poang": 0.802,
+   "mal": 0.806,
+   "klass": "Music",
+   "tal": 0.005,
+   "musik": 0.0
+  }
+ ],
+ "sting_quest": [
+  {
+   "fil": "sting_quest_2.wav",
+   "poang": 0.835,
+   "mal": 0.843,
+   "klass": "Music",
+   "tal": 0.009,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_quest_1.wav",
+   "poang": 0.802,
+   "mal": 0.81,
+   "klass": "Music",
+   "tal": 0.009,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_quest_4.wav",
+   "poang": 0.791,
+   "mal": 0.799,
+   "klass": "Music",
+   "tal": 0.009,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_quest_3.wav",
+   "poang": 0.747,
+   "mal": 0.755,
+   "klass": "Music",
+   "tal": 0.008,
+   "musik": 0.0
+  }
+ ],
+ "sting_chapter": [
+  {
+   "fil": "sting_chapter_2.wav",
+   "poang": 0.77,
+   "mal": 0.774,
+   "klass": "Music",
+   "tal": 0.005,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_chapter_1.wav",
+   "poang": 0.675,
+   "mal": 0.686,
+   "klass": "Music",
+   "tal": 0.012,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_chapter_4.wav",
+   "poang": 0.623,
+   "mal": 0.63,
+   "klass": "Music",
+   "tal": 0.008,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_chapter_3.wav",
+   "poang": 0.502,
+   "mal": 0.51,
+   "klass": "Music",
+   "tal": 0.008,
+   "musik": 0.0
+  }
+ ],
+ "sting_lose": [
+  {
+   "fil": "sting_lose_1.wav",
+   "poang": 0.883,
+   "mal": 0.887,
+   "klass": "Music",
+   "tal": 0.004,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_lose_4.wav",
+   "poang": 0.842,
+   "mal": 0.845,
+   "klass": "Music",
+   "tal": 0.003,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_lose_3.wav",
+   "poang": 0.828,
+   "mal": 0.831,
+   "klass": "Music",
+   "tal": 0.003,
+   "musik": 0.0
+  },
+  {
+   "fil": "sting_lose_2.wav",
+   "poang": 0.78,
+   "mal": 0.783,
+   "klass": "Music",
+   "tal": 0.003,
+   "musik": 0.0
+  }
+ ],
+ "steps": [
+  {
+   "fil": "steps_1.wav",
+   "poang": 0.073,
+   "mal": 0.083,
+   "klass": "Walk, footsteps",
+   "tal": 0.008,
+   "musik": 0.004
+  },
+  {
+   "fil": "steps_4.wav",
+   "poang": 0.066,
+   "mal": 0.08,
+   "klass": "Walk, footsteps",
+   "tal": 0.011,
+   "musik": 0.008
+  },
+  {
+   "fil": "steps_6.wav",
+   "poang": 0.025,
+   "mal": 0.036,
+   "klass": "Walk, footsteps",
+   "tal": 0.007,
+   "musik": 0.007
+  },
+  {
+   "fil": "steps_3.wav",
+   "poang": 0.011,
+   "mal": 0.019,
+   "klass": "Walk, footsteps",
+   "tal": 0.007,
+   "musik": 0.003
+  },
+  {
+   "fil": "steps_2.wav",
+   "poang": 0.007,
+   "mal": 0.021,
+   "klass": "Walk, footsteps",
+   "tal": 0.012,
+   "musik": 0.006
+  },
+  {
+   "fil": "steps_5.wav",
+   "poang": 0.003,
+   "mal": 0.016,
+   "klass": "Walk, footsteps",
+   "tal": 0.009,
+   "musik": 0.008
+  }
+ ],
+ "amb_fire": [
+  {
+   "fil": "amb_fire_4.wav",
+   "poang": 0.086,
+   "mal": 0.09,
+   "klass": "Fire",
+   "tal": 0.002,
+   "musik": 0.004
+  },
+  {
+   "fil": "amb_fire_2.wav",
+   "poang": 0.048,
+   "mal": 0.054,
+   "klass": "Fire",
+   "tal": 0.004,
+   "musik": 0.004
+  },
+  {
+   "fil": "amb_fire_3.wav",
+   "poang": 0.042,
+   "mal": 0.048,
+   "klass": "Crackle",
+   "tal": 0.002,
+   "musik": 0.005
+  },
+  {
+   "fil": "amb_fire_1.wav",
+   "poang": 0.027,
+   "mal": 0.03,
+   "klass": "Crackle",
+   "tal": 0.002,
+   "musik": 0.003
+  }
+ ],
+ "amb_day": [
+  {
+   "fil": "amb_day_1.wav",
+   "poang": 0.321,
+   "mal": 0.34,
+   "klass": "Bird vocalization, bird call, bird song",
+   "tal": 0.016,
+   "musik": 0.007
+  },
+  {
+   "fil": "amb_day_3.wav",
+   "poang": 0.144,
+   "mal": 0.185,
+   "klass": "Bird",
+   "tal": 0.03,
+   "musik": 0.023
+  },
+  {
+   "fil": "amb_day_4.wav",
+   "poang": 0.134,
+   "mal": 0.166,
+   "klass": "Rustling leaves",
+   "tal": 0.031,
+   "musik": 0.006
+  },
+  {
+   "fil": "amb_day_2.wav",
+   "poang": 0.095,
+   "mal": 0.137,
+   "klass": "Bird",
+   "tal": 0.04,
+   "musik": 0.01
+  }
+ ],
+ "amb_night": [
+  {
+   "fil": "amb_night_2.wav",
+   "poang": 0.438,
+   "mal": 0.443,
+   "klass": "Insect",
+   "tal": 0.003,
+   "musik": 0.004
+  },
+  {
+   "fil": "amb_night_3.wav",
+   "poang": 0.126,
+   "mal": 0.137,
+   "klass": "Insect",
+   "tal": 0.009,
+   "musik": 0.004
+  },
+  {
+   "fil": "amb_night_1.wav",
+   "poang": -0.004,
+   "mal": 0.001,
+   "klass": "Insect",
+   "tal": 0.004,
+   "musik": 0.003
+  },
+  {
+   "fil": "amb_night_4.wav",
+   "poang": -0.018,
+   "mal": 0.002,
+   "klass": "Insect",
+   "tal": 0.018,
+   "musik": 0.008
+  }
+ ],
+ "amb_wind": [
+  {
+   "fil": "amb_wind_3.wav",
+   "poang": -0.038,
+   "mal": 0.015,
+   "klass": "Wind",
+   "tal": 0.047,
+   "musik": 0.018
+  },
+  {
+   "fil": "amb_wind_4.wav",
+   "poang": -0.039,
+   "mal": 0.007,
+   "klass": "Wind noise (microphone)",
+   "tal": 0.039,
+   "musik": 0.018
+  },
+  {
+   "fil": "amb_wind_2.wav",
+   "poang": -0.039,
+   "mal": 0.013,
+   "klass": "Wind",
+   "tal": 0.044,
+   "musik": 0.022
+  },
+  {
+   "fil": "amb_wind_1.wav",
+   "poang": -0.046,
+   "mal": 0.004,
+   "klass": "Wind",
+   "tal": 0.04,
+   "musik": 0.022
+  }
+ ],
+ "amb_rain": [
+  {
+   "fil": "amb_rain_2.wav",
+   "poang": 0.599,
+   "mal": 0.621,
+   "klass": "Rain on surface",
+   "tal": 0.016,
+   "musik": 0.014
+  },
+  {
+   "fil": "amb_rain_4.wav",
+   "poang": 0.528,
+   "mal": 0.559,
+   "klass": "Rain on surface",
+   "tal": 0.024,
+   "musik": 0.017
+  },
+  {
+   "fil": "amb_rain_1.wav",
+   "poang": 0.191,
+   "mal": 0.306,
+   "klass": "Rain on surface",
+   "tal": 0.074,
+   "musik": 0.08
+  },
+  {
+   "fil": "amb_rain_3.wav",
+   "poang": 0.098,
+   "mal": 0.142,
+   "klass": "Rain on surface",
+   "tal": 0.034,
+   "musik": 0.023
+  }
+ ],
+ "amb_storm": [
+  {
+   "fil": "amb_storm_1.wav",
+   "poang": 0.19,
+   "mal": 0.25,
+   "klass": "Rain on surface",
+   "tal": 0.053,
+   "musik": 0.02
+  },
+  {
+   "fil": "amb_storm_4.wav",
+   "poang": 0.166,
+   "mal": 0.245,
+   "klass": "Rain on surface",
+   "tal": 0.073,
+   "musik": 0.021
+  },
+  {
+   "fil": "amb_storm_2.wav",
+   "poang": 0.024,
+   "mal": 0.098,
+   "klass": "Rain on surface",
+   "tal": 0.065,
+   "musik": 0.025
+  },
+  {
+   "fil": "amb_storm_3.wav",
+   "poang": -0.014,
+   "mal": 0.032,
+   "klass": "Rain on surface",
+   "tal": 0.045,
+   "musik": 0.008
+  }
+ ],
+ "meny": [
+  {
+   "fil": "meny_2.wav",
+   "poang": 0.792,
+   "mal": 0.801,
+   "klass": "Music",
+   "tal": 0.012,
+   "musik": 0.0
+  },
+  {
+   "fil": "meny_1.wav",
+   "poang": 0.72,
+   "mal": 0.731,
+   "klass": "Music",
+   "tal": 0.014,
+   "musik": 0.0
+  }
+ ],
+ "dag": [
+  {
+   "fil": "dag_1.wav",
+   "poang": 0.666,
+   "mal": 0.669,
+   "klass": "Music",
+   "tal": 0.005,
+   "musik": 0.0
+  },
+  {
+   "fil": "dag_2.wav",
+   "poang": 0.653,
+   "mal": 0.66,
+   "klass": "Music",
+   "tal": 0.009,
+   "musik": 0.0
+  }
+ ],
+ "natt": [
+  {
+   "fil": "natt_2.wav",
+   "poang": 0.531,
+   "mal": 0.569,
+   "klass": "Music",
+   "tal": 0.046,
+   "musik": 0.0
+  },
+  {
+   "fil": "natt_1.wav",
+   "poang": 0.457,
+   "mal": 0.492,
+   "klass": "Music",
+   "tal": 0.044,
+   "musik": 0.0
+  }
+ ],
+ "strid": [
+  {
+   "fil": "strid_1.wav",
+   "poang": 0.676,
+   "mal": 0.703,
+   "klass": "Music",
+   "tal": 0.033,
+   "musik": 0.0
+  },
+  {
+   "fil": "strid_2.wav",
+   "poang": 0.556,
+   "mal": 0.59,
+   "klass": "Music",
+   "tal": 0.043,
+   "musik": 0.0
+  }
+ ],
+ "sista": [
+  {
+   "fil": "sista_2.wav",
+   "poang": 0.641,
+   "mal": 0.65,
+   "klass": "Music",
+   "tal": 0.012,
+   "musik": 0.0
+  },
+  {
+   "fil": "sista_1.wav",
+   "poang": 0.581,
+   "mal": 0.61,
+   "klass": "Music",
+   "tal": 0.036,
+   "musik": 0.0
+  }
+ ]
+}
