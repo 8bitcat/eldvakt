@@ -6,7 +6,7 @@ import { tt } from './sprak.js';
 // Carls beslut 2026-12-09: «Last Fire: Survive the Night». Namnet översätts inte (undertitlar i butiken gör det).
 export const NAME = 'Last Fire: Survive the Night';
 export const SHORT_NAME = 'Last Fire';          // under ikonen på hemskärmen (får plats)
-export const VERSION = '0.7.0';
+export const VERSION = '0.7.1';
 
 // svårighet (värden väljer vid nytt spel). hp/dmg/count/hunger multiplicerar, heal multiplicerar läkningen.
 export const DIFF = {
