@@ -13,3 +13,7 @@ tools/ljud/ut/
 tools/ljud/ut-musik/
 tools/ljud/gammal/
 tools/ljud/*.log
+
+# 0.7.1: riktiga inspelningar (BigSoundBank) – källfilerna är stora, listan står i tools/ljud/kalla/KALLOR.md
+tools/ljud/kalla/*.ogg
+__pycache__/

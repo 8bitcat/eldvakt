@@ -61,8 +61,32 @@ L = {
     "sting_lose": ("Sad dark cinematic ending, low cello and fading drone, defeat", 8, 6.0, False, True, True),
     # ---- ambiens (stereo, slingor)
     "amb_fire": ("Close campfire crackling and popping, burning logs, steady fire, no wind, no music", 24, 18.0, True, True, False),
-    "amb_day": ("Peaceful nordic pine forest in daytime, many birds singing, light breeze in the trees, nature ambience", 30, 24.0, True, True, False),
-    "amb_night": ("Forest at night, crickets chirping, soft wind in pine trees, calm night ambience, nature", 30, 24.0, True, True, False),
+    # skogens bädd (0.7.1): de första blev mest mullrande mikrofonvind, så fåglarna och syrsorna drunknade
+    "amb_day": ("Calm quiet nordic pine forest ambience in daytime, soft rustling pine needles and leaves, distant faint songbirds, airy, close detailed field recording",
+                30, 24.0, True, True, False, "microphone wind noise, rumble, low hum, traffic"),
+    "amb_night": ("Quiet forest at night, many crickets chirping steadily all around, very faint distant breeze, calm, detailed field recording",
+                  30, 24.0, True, True, False, "microphone wind noise, rumble, low hum, traffic, birds"),
+    # ---- skogen: enstaka ljud som spelas runt spelaren, åt olika håll (0.7.1)
+    "bird": ("A single chaffinch singing one short cheerful song phrase, close and clear, quiet pine forest, field recording", 4, 3.0, False, False, False),
+    "bird2": ("A blackbird singing a short melodic phrase in a quiet forest, clear, field recording", 4, 3.0, False, False, False),
+    "bird3": ("Small forest birds chirping and twittering briefly, great tit calling, quiet forest, field recording", 4, 3.0, False, False, False),
+    "woodpecker": ("Woodpecker drumming rapidly on a hollow tree trunk, a little distant, quiet forest, field recording", 4, 3.0, False, False, False),
+    "crow": ("A single crow cawing twice, a little distant, quiet forest, field recording", 4, 3.0, False, False, False),
+    "cuckoo": ("A cuckoo calling a few times in a distant forest, field recording", 5, 4.0, False, False, False),
+    "twig": ("A single dry twig snapping on the forest floor, sharp wooden crack, close, quiet background", 2, 1.0, False, False, False),
+    "creak": ("An old pine tree slowly creaking and groaning in the wind, wooden creak, forest", 5, 4.0, False, False, False),
+    "leaves": ("A soft gust of wind rustling through birch leaves, swelling and fading, forest", 5, 4.0, False, False, False),
+    "fox": ("A red fox barking and screaming at night in a distant forest, eerie, field recording", 4, 3.0, False, False, False),
+    # ---- Rået (0.7.1): skrämmande på riktigt
+    "rae_moan": ("Deep inhuman guttural moan of a monster in a dark forest, slow, wet, terrifying horror creature, long reverb", 5, 4.0, False, False, False),
+    "rae_breath": ("Heavy slow raspy breathing of a large monster very close, wet deep inhale and exhale, horror creature, intimate, terrifying", 4, 3.2, False, False, False),
+    "rae_growl": ("Low menacing guttural growl rumbling, horror monster right behind you, close, terrifying", 4, 3.0, False, False, False),
+    "rae_knock": ("Three slow heavy knocks on a hollow wooden tree trunk in a dark silent forest, eerie, distant, reverb", 4, 3.0, False, False, False),
+    "rae_snap": ("A heavy branch cracking under the foot of a large creature in a dark forest, close, sharp", 2, 1.2, False, False, False),
+    "rae_shriek": ("Horrifying inhuman screeching shriek of a monster lunging to attack, horror movie jump scare, piercing", 3, 2.4, False, False, False),
+    "rae_hit": ("Monster claws slashing and a vicious snarling bite, brutal horror attack, flesh tearing, close", 2, 1.4, False, False, False),
+    "rae_drone": ("Dark horror tension drone, low dissonant strings and deep sub bass rumble swelling, ominous, something is watching you",
+                  9, 8.0, False, True, True),
     "amb_wind": ("Strong wind blowing through a pine forest, gusts howling and trees creaking, ambience", 24, 18.0, True, True, False),
     "amb_rain": ("Steady rain falling on forest leaves and ground, close, no thunder, ambience", 24, 18.0, True, True, False),
     "amb_storm": ("Heavy rainstorm with strong wind gusts in a forest, pouring rain, ambience", 24, 18.0, True, True, False),
@@ -111,15 +135,20 @@ def lock():
         except FileExistsError:
             try:
                 info = json.load(open(LOCK))
-                if time.time() - info.get("t", 0) > 3 * 3600:
+                try:                       # D:/GamesProjects/ai-ljud/DELA-GRAFIKKORTET.md: ett lås vars process är död tas över
+                    import psutil
+                    dod = not psutil.pid_exists(int(info.get("pid", 0)))
+                except Exception:
+                    dod = False
+                if dod or time.time() - info.get("t", 0) > 3 * 3600:
                     os.remove(LOCK)
                     continue
             except Exception:
                 pass
-            if w % 60 == 0:
-                print(f"väntar på låset {w // 60} min", flush=True)
-            time.sleep(5)
-            w += 5
+            if w % 600 == 0:
+                print(f"väntar på låset {w // 600} min", flush=True)
+            time.sleep(0.1)        # kolla ofta: andra släpper låset bara 3–5 s mellan sina ljud (förut 5 s → svalt ut i 52 min)
+            w += 1
 
 
 def unlock():
@@ -142,17 +171,24 @@ def main():
         psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
     except Exception:
         pass
-    lock()
-    try:
-        import torch
-        from diffusers import StableAudioPipeline
-        pipe = StableAudioPipeline.from_pretrained("stabilityai/stable-audio-open-1.0", torch_dtype=torch.float16).to("cuda")
-        sr = pipe.vae.sampling_rate
-        for nm in namn:
-            prompt, gen, keep, loop, stereo, mus = L[nm]
-            seed = 4242 + sum(map(ord, nm))
+    # Låset tas per ljud och släpps mellan ljuden, så att andra spel (Tornvakt) kan turas om på kortet i stället för
+    # att två körningar delar det samtidigt (då tar minnet slut och båda går 5–10 gånger långsammare).
+    import torch
+    from diffusers import StableAudioPipeline
+    pipe = StableAudioPipeline.from_pretrained("stabilityai/stable-audio-open-1.0", torch_dtype=torch.float16).to("cuda")
+    sr = pipe.vae.sampling_rate
+    for nm in namn:
+        # redan gjort (alla varianter finns): hoppa över, så att en avbruten körning kan fortsätta. --om gör om.
+        if "--om" not in sys.argv and all(os.path.exists(os.path.join(UT, f"{nm}_{k + 1}.wav")) for k in range(n)):
+            print("finns", nm, flush=True)
+            continue
+        prompt, gen, keep, loop, stereo, mus, *extra = L[nm]
+        lock()
+        try:
+            seed = 4242 + sum(map(ord, nm)) + (1000 if extra else 0)
             g = torch.Generator("cuda").manual_seed(seed)
-            ut = pipe(prompt, negative_prompt=NEG_MUS if mus else NEG, num_inference_steps=steg, audio_end_in_s=float(gen),
+            neg = (NEG_MUS if mus else NEG) + (", " + extra[0] if extra else "")
+            ut = pipe(prompt, negative_prompt=neg, num_inference_steps=steg, audio_end_in_s=float(gen),
                       num_waveforms_per_prompt=n, generator=g).audios
             for k in range(n):
                 a = ut[k].float().cpu().numpy()
@@ -161,8 +197,10 @@ def main():
                 x = efter(a, sr, keep, loop)
                 sf.write(os.path.join(UT, f"{nm}_{k + 1}.wav"), x.T, sr, subtype="PCM_16")
             print("ok", nm, flush=True)
-    finally:
-        unlock()
+            torch.cuda.empty_cache()
+        finally:
+            unlock()
+        time.sleep(6)          # DELA-GRAFIKKORTET.md: släpp, vänta minst 5 s (den som väntar kollar var 0,1 s)
 
 
 if __name__ == "__main__":
