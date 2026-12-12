@@ -62,7 +62,7 @@ export const C = {
   RAE_STALK: 1.9,        // smyger
   RAE_RUN: 8.2,          // rusar (spelaren springer 5.6)
   RAE_STARE_D: 12,       // här stannar det och stirrar
-  RAE_DMG: 34,
+  RAE_DMG: 62,           // ett hugg tar mer än halva livet (Carl 2026-12-11: «ska skada väldigt mycket»; förut 34)
   FIRE_R: [1.2, 1.45, 1.6, 1.9, 2.25],   // eldstadens storlek per nivå (krock och räckvidd)
   FINALE_LEN: 1.5,       // sista natten är så här mycket längre
   ARROW_SPEED: 20,
@@ -107,7 +107,7 @@ export const GUARD = {
   troll:       { hp: 24,  sp: 2.7, reach: 2.2, dmg: 22, cd: 1.7, aggro: 11, leash: 20, name: tt('Troll', 'Troll') },
   stentroll:   { hp: 150, sp: 2.8, reach: 2.8, dmg: 28, cd: 2.1, aggro: 15, leash: 26, name: tt('Stentrollet', 'The Stone Troll'), size: 1.75 },
   vattekung:   { hp: 100, sp: 3.6, reach: 2.0, dmg: 20, cd: 1.3, aggro: 15, leash: 26, name: tt('Vättekungen', 'The Goblin King'), size: 1.9 },
-  raemor:      { hp: 120, sp: 3.5, reach: 2.4, dmg: 26, cd: 1.5, aggro: 16, leash: 28, name: tt('Råmodern', 'The Rå Mother'), size: 1.45 },
+  raemor:      { hp: 120, sp: 3.5, reach: 2.4, dmg: 38, cd: 1.5, aggro: 16, leash: 28, name: tt('Råmodern', 'The Rå Mother'), size: 1.45 },
   skuggfurste: { hp: 120, sp: 3.3, reach: 2.4, dmg: 24, cd: 1.5, aggro: 15, leash: 26, name: tt('Skuggfursten', 'The Shadow Prince'), size: 1.7 },
   // Del 5: slutbossen. Ingen vakt – han kommer till elden på natten och är inte rädd för ljuset (sim.js stepLord)
   morkret:     { hp: 420, sp: 3.2, reach: 3.0, dmg: 30, cd: 1.6, aggro: 99, leash: 999, name: tt('Mörkrets herre', 'The Lord of Darkness'), size: 2.6 },

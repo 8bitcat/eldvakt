@@ -1446,5 +1446,455 @@
    "tal": 0.036,
    "musik": 0.0
   }
+ ],
+ "rae_shriek": [
+  {
+   "fil": "rae_shriek_3.wav",
+   "poang": 0.221,
+   "mal": 0.245,
+   "klass": "Screaming",
+   "tal": 0.024,
+   "musik": 0.004
+  },
+  {
+   "fil": "rae_shriek_5.wav",
+   "poang": 0.149,
+   "mal": 0.166,
+   "klass": "Screaming",
+   "tal": 0.017,
+   "musik": 0.003
+  },
+  {
+   "fil": "rae_shriek_2.wav",
+   "poang": 0.14,
+   "mal": 0.247,
+   "klass": "Screaming",
+   "tal": 0.114,
+   "musik": 0.005
+  },
+  {
+   "fil": "rae_shriek_4.wav",
+   "poang": 0.077,
+   "mal": 0.148,
+   "klass": "Screaming",
+   "tal": 0.075,
+   "musik": 0.004
+  },
+  {
+   "fil": "rae_shriek_1.wav",
+   "poang": 0.001,
+   "mal": 0.022,
+   "klass": "Screaming",
+   "tal": 0.017,
+   "musik": 0.008
+  },
+  {
+   "fil": "rae_shriek_6.wav",
+   "poang": -0.004,
+   "mal": 0.004,
+   "klass": "Tire squeal",
+   "tal": 0.006,
+   "musik": 0.004
+  }
+ ],
+ "rae_moan": [
+  {
+   "fil": "rae_moan_3.wav",
+   "poang": 0.01,
+   "mal": 0.021,
+   "klass": "Groan",
+   "tal": 0.006,
+   "musik": 0.008
+  },
+  {
+   "fil": "rae_moan_2.wav",
+   "poang": 0.004,
+   "mal": 0.027,
+   "klass": "Roar",
+   "tal": 0.008,
+   "musik": 0.026
+  },
+  {
+   "fil": "rae_moan_1.wav",
+   "poang": 0.003,
+   "mal": 0.03,
+   "klass": "Groan",
+   "tal": 0.01,
+   "musik": 0.03
+  },
+  {
+   "fil": "rae_moan_5.wav",
+   "poang": -0.008,
+   "mal": 0.021,
+   "klass": "Roar",
+   "tal": 0.008,
+   "musik": 0.036
+  },
+  {
+   "fil": "rae_moan_4.wav",
+   "poang": -0.008,
+   "mal": 0.019,
+   "klass": "Groan",
+   "tal": 0.01,
+   "musik": 0.029
+  },
+  {
+   "fil": "rae_moan_6.wav",
+   "poang": -0.062,
+   "mal": 0.013,
+   "klass": "Groan",
+   "tal": 0.009,
+   "musik": 0.112
+  }
+ ],
+ "rae_breath": [
+  {
+   "fil": "rae_breath_5.wav",
+   "poang": 0.552,
+   "mal": 0.575,
+   "klass": "Gasp",
+   "tal": 0.018,
+   "musik": 0.012
+  },
+  {
+   "fil": "rae_breath_4.wav",
+   "poang": 0.474,
+   "mal": 0.51,
+   "klass": "Gasp",
+   "tal": 0.027,
+   "musik": 0.02
+  },
+  {
+   "fil": "rae_breath_3.wav",
+   "poang": 0.153,
+   "mal": 0.168,
+   "klass": "Gasp",
+   "tal": 0.014,
+   "musik": 0.004
+  },
+  {
+   "fil": "rae_breath_2.wav",
+   "poang": 0.149,
+   "mal": 0.172,
+   "klass": "Gasp",
+   "tal": 0.02,
+   "musik": 0.008
+  },
+  {
+   "fil": "rae_breath_1.wav",
+   "poang": 0.078,
+   "mal": 0.096,
+   "klass": "Gasp",
+   "tal": 0.013,
+   "musik": 0.011
+  },
+  {
+   "fil": "rae_breath_6.wav",
+   "poang": 0.01,
+   "mal": 0.034,
+   "klass": "Gasp",
+   "tal": 0.02,
+   "musik": 0.01
+  }
+ ],
+ "rae_growl": [
+  {
+   "fil": "rae_growl_4.wav",
+   "poang": 0.254,
+   "mal": 0.278,
+   "klass": "Roar",
+   "tal": 0.022,
+   "musik": 0.007
+  },
+  {
+   "fil": "rae_growl_5.wav",
+   "poang": 0.198,
+   "mal": 0.233,
+   "klass": "Roar",
+   "tal": 0.032,
+   "musik": 0.011
+  },
+  {
+   "fil": "rae_growl_1.wav",
+   "poang": 0.172,
+   "mal": 0.198,
+   "klass": "Roar",
+   "tal": 0.025,
+   "musik": 0.007
+  },
+  {
+   "fil": "rae_growl_6.wav",
+   "poang": -0.016,
+   "mal": 0.009,
+   "klass": "Roar",
+   "tal": 0.022,
+   "musik": 0.008
+  },
+  {
+   "fil": "rae_growl_2.wav",
+   "poang": -0.016,
+   "mal": 0.003,
+   "klass": "Roar",
+   "tal": 0.009,
+   "musik": 0.018
+  },
+  {
+   "fil": "rae_growl_3.wav",
+   "poang": -0.019,
+   "mal": 0.002,
+   "klass": "Roar",
+   "tal": 0.016,
+   "musik": 0.012
+  }
+ ],
+ "rae_hit": [
+  {
+   "fil": "rae_hit_2.wav",
+   "poang": -0.008,
+   "mal": 0.004,
+   "klass": "Whack, thwack",
+   "tal": 0.011,
+   "musik": 0.003
+  },
+  {
+   "fil": "rae_hit_5.wav",
+   "poang": -0.01,
+   "mal": 0.0,
+   "klass": "Whack, thwack",
+   "tal": 0.009,
+   "musik": 0.003
+  },
+  {
+   "fil": "rae_hit_3.wav",
+   "poang": -0.01,
+   "mal": 0.0,
+   "klass": "Whack, thwack",
+   "tal": 0.009,
+   "musik": 0.004
+  },
+  {
+   "fil": "rae_hit_6.wav",
+   "poang": -0.011,
+   "mal": 0.004,
+   "klass": "Whack, thwack",
+   "tal": 0.014,
+   "musik": 0.004
+  },
+  {
+   "fil": "rae_hit_4.wav",
+   "poang": -0.012,
+   "mal": 0.003,
+   "klass": "Whack, thwack",
+   "tal": 0.015,
+   "musik": 0.002
+  },
+  {
+   "fil": "rae_hit_1.wav",
+   "poang": -0.014,
+   "mal": 0.012,
+   "klass": "Slap, smack",
+   "tal": 0.027,
+   "musik": 0.004
+  }
+ ],
+ "rae_snap": [
+  {
+   "fil": "rae_snap_6.wav",
+   "poang": 0.246,
+   "mal": 0.26,
+   "klass": "Crack",
+   "tal": 0.012,
+   "musik": 0.006
+  },
+  {
+   "fil": "rae_snap_5.wav",
+   "poang": 0.133,
+   "mal": 0.147,
+   "klass": "Finger snapping",
+   "tal": 0.006,
+   "musik": 0.014
+  },
+  {
+   "fil": "rae_snap_1.wav",
+   "poang": 0.07,
+   "mal": 0.087,
+   "klass": "Crack",
+   "tal": 0.014,
+   "musik": 0.009
+  },
+  {
+   "fil": "rae_snap_3.wav",
+   "poang": 0.039,
+   "mal": 0.051,
+   "klass": "Finger snapping",
+   "tal": 0.004,
+   "musik": 0.014
+  },
+  {
+   "fil": "rae_snap_2.wav",
+   "poang": 0.038,
+   "mal": 0.047,
+   "klass": "Crack",
+   "tal": 0.004,
+   "musik": 0.009
+  },
+  {
+   "fil": "rae_snap_4.wav",
+   "poang": -0.004,
+   "mal": 0.001,
+   "klass": "Breaking",
+   "tal": 0.003,
+   "musik": 0.004
+  }
+ ],
+ "rae_knock": [
+  {
+   "fil": "rae_knock_3.wav",
+   "poang": 0.89,
+   "mal": 0.908,
+   "klass": "Knock",
+   "tal": 0.007,
+   "musik": 0.019
+  },
+  {
+   "fil": "rae_knock_1.wav",
+   "poang": 0.359,
+   "mal": 0.364,
+   "klass": "Knock",
+   "tal": 0.004,
+   "musik": 0.003
+  },
+  {
+   "fil": "rae_knock_2.wav",
+   "poang": 0.078,
+   "mal": 0.119,
+   "klass": "Knock",
+   "tal": 0.033,
+   "musik": 0.018
+  },
+  {
+   "fil": "rae_knock_5.wav",
+   "poang": 0.024,
+   "mal": 0.037,
+   "klass": "Knock",
+   "tal": 0.013,
+   "musik": 0.003
+  },
+  {
+   "fil": "rae_knock_4.wav",
+   "poang": -0.023,
+   "mal": 0.008,
+   "klass": "Wood block",
+   "tal": 0.017,
+   "musik": 0.026
+  },
+  {
+   "fil": "rae_knock_6.wav",
+   "poang": -0.026,
+   "mal": 0.001,
+   "klass": "Thump, thud",
+   "tal": 0.024,
+   "musik": 0.009
+  }
+ ],
+ "rae_drone": [
+  {
+   "fil": "rae_drone_1.wav",
+   "poang": 0.38,
+   "mal": 0.4,
+   "klass": "Music",
+   "tal": 0.021,
+   "musik": 0.0
+  },
+  {
+   "fil": "rae_drone_4.wav",
+   "poang": 0.34,
+   "mal": 0.344,
+   "klass": "Music",
+   "tal": 0.004,
+   "musik": 0.0
+  },
+  {
+   "fil": "rae_drone_6.wav",
+   "poang": 0.313,
+   "mal": 0.324,
+   "klass": "Music",
+   "tal": 0.013,
+   "musik": 0.0
+  },
+  {
+   "fil": "rae_drone_5.wav",
+   "poang": 0.245,
+   "mal": 0.258,
+   "klass": "Music",
+   "tal": 0.015,
+   "musik": 0.0
+  },
+  {
+   "fil": "rae_drone_2.wav",
+   "poang": 0.172,
+   "mal": 0.177,
+   "klass": "Music",
+   "tal": 0.006,
+   "musik": 0.0
+  },
+  {
+   "fil": "rae_drone_3.wav",
+   "poang": 0.17,
+   "mal": 0.226,
+   "klass": "Music",
+   "tal": 0.062,
+   "musik": 0.0
+  }
+ ],
+ "woodpecker": [
+  {
+   "fil": "woodpecker_1.wav",
+   "poang": -0.005,
+   "mal": 0.021,
+   "klass": "Engine knocking",
+   "tal": 0.025,
+   "musik": 0.006
+  },
+  {
+   "fil": "woodpecker_5.wav",
+   "poang": -0.014,
+   "mal": 0.001,
+   "klass": "Tap",
+   "tal": 0.013,
+   "musik": 0.007
+  },
+  {
+   "fil": "woodpecker_4.wav",
+   "poang": -0.017,
+   "mal": 0.005,
+   "klass": "Tap",
+   "tal": 0.017,
+   "musik": 0.013
+  },
+  {
+   "fil": "woodpecker_2.wav",
+   "poang": -0.021,
+   "mal": 0.01,
+   "klass": "Tap",
+   "tal": 0.03,
+   "musik": 0.006
+  },
+  {
+   "fil": "woodpecker_3.wav",
+   "poang": -0.036,
+   "mal": 0.002,
+   "klass": "Tap",
+   "tal": 0.036,
+   "musik": 0.008
+  },
+  {
+   "fil": "woodpecker_6.wav",
+   "poang": -0.071,
+   "mal": 0.001,
+   "klass": "Tap",
+   "tal": 0.073,
+   "musik": 0.01
+  }
  ]
 }

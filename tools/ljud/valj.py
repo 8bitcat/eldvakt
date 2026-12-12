@@ -51,8 +51,6 @@ T = {
     "coins": (["Coin", "Jingle", "Clink"], 1, "sfx"),
     "scream": (["Scream", "Shriek", "Squeal", "Yell", "Howl"], 1, "sfx"),
     "wolf": (["Howl"], 1, "sfx"),
-    "owl": (["Owl", "Hoot"], 1, "sfx"),
-    "thunder": (["Thunder"], 2, "sfx"),
     "ui_click": (["Click", "Knock", "Tick", "Wood", "Tap", "Thunk"], 1, "sfx"),
     "ui_open": (["Rustl", "Whoosh", "Paper", "Crumpling", "Shuffl"], 1, "sfx"),
     "sting_night": (["Music", "Drum", "Orchestra", "Ambient music", "Drone"], 1, "sting"),
@@ -62,12 +60,20 @@ T = {
     "sting_lose": (["Music", "Cello", "Orchestra", "Sad music", "Drone"], 1, "sting"),
     "steps": (["Walk, footsteps"], 1, "loop"),
     "amb_fire": (["Fire", "Crackle"], 1, "loop"),
-    "amb_day": (["Bird", "Chirp", "Rustling leaves"], 1, "loop"),
-    "amb_night": (["Cricket", "Insect"], 1, "loop"),
-    "amb_wind": (["Wind"], 1, "loop"),
-    "amb_rain": (["Rain"], 1, "loop"),
-    "amb_storm": (["Rain", "Wind", "Thunderstorm"], 1, "loop"),
+    # thunder, amb_wind, amb_rain, amb_storm, amb_day, amb_night, owl, crow, bird*, twig kommer sedan 0.7.1 från riktiga inspelningar: tools/ljud/kalla.py
+    # skogen runt spelaren (0.7.1)
+    # Rået (0.7.1)
+    "rae_moan": (["Growl", "Groan", "Roar", "Moan", "Howl"], 2, "sfx"),
+    "rae_breath": (["Breathing", "Pant", "Gasp", "Wheeze", "Snort"], 1, "sfx"),
+    "rae_growl": (["Growl", "Roar", "Snarl"], 2, "sfx"),
+    "rae_knock": (["Knock", "Wood", "Thump", "Tap"], 1, "sfx"),
+    "rae_snap": (["Crack", "Breaking", "Snap", "Wood"], 2, "sfx"),
+    "rae_shriek": (["Scream", "Shriek", "Screech", "Squeal"], 2, "sfx"),
+    "rae_hit": (["Growl", "Snarl", "Roar", "Slap", "Whack", "Bite"], 1, "sfx"),
+    "rae_drone": (["Drone", "Scary music", "Ambient music", "Music"], 1, "sting"),
 }
+# skogens bädd: bort med mullret under 200 Hz (mikrofonvind) så fåglarna och syrsorna hörs
+HOGPASS = {}   # (amb_day/amb_night görs nu av kalla.py)
 MUSIK = ["meny", "dag", "natt", "strid", "sista"]
 # Handval som går före AST-poängen (AST hör inte stil): meny_2 klassas som heavy metal, meny_1 är akustisk gitarr.
 TVINGA = {"meny": ["meny_1.wav"]}
@@ -183,7 +189,8 @@ def main():
             elif typ == "sting":
                 ff(src, os.path.join(AUDIO, "sfx", ut + ".m4a"), ch=2, kbps=128)
             elif typ == "loop":
-                ff(src, os.path.join(AUDIO, "loop", ut + ".m4a"), "loudnorm=I=-20:TP=-1.5:LRA=11", ch=1 if nm == "steps" else 2, kbps=96 if nm == "steps" else 128)
+                hp = [f"highpass=f={HOGPASS[nm]}:poles=2", f"highpass=f={HOGPASS[nm]}:poles=2"] if nm in HOGPASS else []
+                ff(src, os.path.join(AUDIO, "loop", ut + ".m4a"), *hp, "loudnorm=I=-20:TP=-1.5:LRA=11", ch=1 if nm == "steps" else 2, kbps=96 if nm == "steps" else 128)
             else:
                 d = langd(src)
                 ff(src, os.path.join(AUDIO, "music", ut + ".m4a"), "afade=t=in:d=0.4", f"afade=t=out:st={max(0, d - 3):.2f}:d=3",

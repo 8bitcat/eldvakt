@@ -903,7 +903,9 @@ export class Sim {
       beacons: this.beacons.map(b => ({ w: b.w, lit: b.lit })), need: this.beaconNeed(),
       // vakter som står stilla långt från alla spelare skickas inte (sparar nät)
       pl, cr: this.cr.filter(c => !c.guard || c.angry || Object.values(this.pl).some(p => Math.abs(p.x - c.x) < 70 && Math.abs(p.z - c.z) < 70))
-        .map(c => [c.id, CR_TYPES.indexOf(c.type), r1(c.x), r1(c.z), r1(c.rot), c.flee, c.st || 0, c.boss !== undefined ? Math.round(c.hp / c.mhp * 100) / 100 : 0]),
+        // [8] = hur mycket liv väsendet har kvar (0..1), för stapeln över huvudet. mhp sätts första gången det skickas.
+        .map(c => [c.id, CR_TYPES.indexOf(c.type), r1(c.x), r1(c.z), r1(c.rot), c.flee, c.st || 0, c.boss !== undefined ? Math.round(c.hp / c.mhp * 100) / 100 : 0,
+          Math.max(0, Math.min(1, Math.round(c.hp / (c.mhp || (c.mhp = Math.max(1, c.hp))) * 100) / 100))]),
       ar: this.arrows.map(a => [a.id, r1(a.x), r1(a.z), r1(Math.atan2(a.vx, a.vz))]),
       finale: this.finale, over: this.over, fd: this.finalePending ? C.LAST_NIGHT : 0, pay: this.paywall ? 1 : 0, full: this.full ? 1 : 0,
       // 0.7.0: väder [sort, styrka], delen, målen, runstenarna och ritualen [sten, 0..1]

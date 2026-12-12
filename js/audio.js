@@ -16,8 +16,14 @@ const VOL = { m: lsGet('m') !== null ? +lsGet('m') : 0.6, s: lsGet('s') !== null
 export const FILES = {
   sfx: ['chop_1', 'chop_2', 'tree_fall', 'rustle_1', 'rustle_2', 'clank_1', 'clank_2', 'eat', 'feed', 'fire_up', 'beacon', 'swing_1', 'swing_2',
     'hit_1', 'hit_2', 'hurt_1', 'hurt_2', 'down', 'poof_1', 'poof_2', 'growl_1', 'growl_2', 'goblin', 'roar', 'horn', 'twang', 'chest', 'craft', 'coins',
-    'scream', 'wolf', 'owl', 'thunder_1', 'thunder_2', 'ui_click', 'ui_open',
-    'sting_night', 'sting_dawn', 'sting_quest', 'sting_chapter', 'sting_lose'],
+    'scream', 'wolf', 'thunder_1', 'thunder_2', 'thunder_3', 'thunder_4', 'ui_click', 'ui_open',
+    'sting_night', 'sting_dawn', 'sting_quest', 'sting_chapter', 'sting_lose',
+    // 0.7.1: skogen runt spelaren och Rået
+    // riktiga inspelningar (tools/ljud/kalla.py, BigSoundBank CC0): rödhake, koltrast, gärdsmyg, kråka, uggla, kvistar
+    ...[1, 2, 3, 4, 5, 6, 7].map(i => 'bird_' + i), ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => 'bird2_' + i), 'bird3_1', 'bird3_2', 'bird3_3',
+    'crow_1', 'crow_2', 'owl_1', 'owl_2', 'owl_3', 'twig_1', 'twig_2', 'leaves_1', 'leaves_2',
+    'rae_moan_1', 'rae_moan_2', 'rae_breath', 'rae_growl_1', 'rae_growl_2', 'rae_knock', 'rae_snap_1', 'rae_snap_2', 'rae_shriek_1', 'rae_shriek_2',
+    'rae_hit', 'rae_drone'],
   loop: ['amb_fire', 'amb_day', 'amb_night', 'amb_wind', 'amb_rain', 'amb_storm', 'steps'],
   music: ['meny', 'dag', 'natt', 'strid', 'sista'],
 };
@@ -76,9 +82,11 @@ function play(name, o = {}) {
   g.gain.value = o.vol ?? 1;
   let out = o.out || busS;
   if (o.pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); p.connect(out); out = p; }
+  if (o.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; f.connect(out); out = f; }   // långt bort = dovare
   s.connect(g).connect(out); s.start(t);
-  return true;
+  return s;
 }
+const has = name => !!(buf[name] && buf[name].length);
 const duck = (k = 0.45, sec = 3) => { if (!busM) return; const t = ctx.currentTime; busM.gain.cancelScheduledValues(t); busM.gain.setTargetAtTime(VOL.m * k, t, 0.15); busM.gain.setTargetAtTime(VOL.m, t + sec, 0.8); };
 
 // ---------------------------------------------------------------- syntes (reserv, och Råets ljud från rätt håll)
@@ -147,6 +155,27 @@ function moan(out, vol, pitch = 1) {
   noise(dur * 0.8, 700, vol * 0.35, 'bandpass', 0.2, out, 0.5);
 }
 const raeState = new Map();
+// 0.7.1: Rået ska skrämmas. Hjärtat slår när det stirrar eller rusar (fortare ju närmare), en mörk ton sväller under,
+// musiken och skogen tystnar.
+let raeNear = false, heartT = 0, drone = null, lastRae = 0;
+function heart(v) {
+  tone(54, 0.17, 'sine', 0.6 * v, -12, 0, busA); noise(0.05, 160, 0.22 * v, 'lowpass', 0, busA);
+  tone(49, 0.2, 'sine', 0.45 * v, -12, 0.21, busA);
+}
+function droneOn() {
+  if (drone || !has('rae_drone')) return;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
+  s.buffer = buf.rae_drone[0]; s.loop = true;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 1.6);
+  s.connect(g).connect(busA); s.start(t);
+  drone = { s, g };
+}
+function droneOff() {
+  if (!drone) return;
+  const t = ctx.currentTime;
+  drone.g.gain.cancelScheduledValues(t); drone.g.gain.setTargetAtTime(0, t, 0.9); drone.s.stop(t + 5);
+  drone = null;
+}
 
 // ---------------------------------------------------------------- musiken: övertoning och slinga
 let curMusic = null, wantMusic, musicGen = 0;
@@ -173,25 +202,43 @@ function music(name) {
 }
 
 // ---------------------------------------------------------------- miljön, varje bild
-let nightT = 20, lastEnv = 0;
+// Skogen runt spelaren (0.7.1): en tyst bädd (fåglar/syrsor) och enstaka ljud som spelas slumpvis runt en, åt olika
+// håll och på olika avstånd (långt bort = svagare och dovare). Ju längre från elden, desto mer skog hörs.
+// [namn, vikt, styrka]. Namnen är basnamn (bird → bird_1/bird_2). Saknas en fil hoppas den över.
+const SKOG_DAG = [['bird', 3, 0.5], ['bird2', 3, 0.5], ['bird3', 1.2, 0.4], ['crow', 1, 0.35],
+  ['twig', 1.3, 0.45], ['leaves', 1.2, 0.45]];
+const SKOG_NATT = [['twig', 2.2, 0.5], ['leaves', 1.2, 0.4], ['owl', 1.6, 0.4], ['wolf', 0.6, 0.3]];
+let forestT = 2, lastEnv = 0, lastPick = '';
+function forest(dt, o, away, wet) {
+  if ((forestT -= dt) > 0) return;
+  const night = o.dark > 0.55;
+  // tätare ute i skogen än vid elden; regn och snö tystar fåglarna
+  const rate = (0.3 + 0.7 * away) * (night ? 0.55 : 1) * (1 - wet * (night ? 0.5 : 0.85)) * (1 - (o.snow || 0) * 0.5);
+  forestT = (1.6 + Math.random() * 3.8) / Math.max(0.08, rate);
+  const list = (night ? SKOG_NATT : SKOG_DAG).filter(([n]) => has(n) && n !== lastPick);
+  if (!list.length) return;
+  let r = Math.random() * list.reduce((s, x) => s + x[1], 0), pick = list[0];
+  for (const x of list) if ((r -= x[1]) <= 0) { pick = x; break; }
+  lastPick = pick[0];
+  const far = Math.random();                                   // 0 nära … 1 långt bort
+  play(pick[0], { out: busA, vol: pick[2] * (1 - far * 0.65) * (0.45 + 0.55 * away), pan: (Math.random() * 2 - 1) * 0.9,
+    lp: 9000 - far * 7200, vary: 0.12 });
+}
 function env(o) {
   if (!ctx) return;
   const t = ctx.currentTime, set = (name, v, k = 0.35) => { const l = layers[name]; if (l) l.g.gain.setTargetAtTime(v, t, k); };
-  const wet = Math.max(o.rain || 0, o.storm || 0);
+  const wet = Math.max(o.rain || 0, o.storm || 0), away = 1 - Math.min(1, (o.fire || 0) * 1.5);
   set('amb_fire', (o.fire || 0) * 1.1, 0.15);
-  set('amb_day', (1 - o.dark) * 0.32 * (1 - wet * 0.7) * (1 - (o.snow || 0) * 0.6));
-  set('amb_night', o.dark * 0.3 * (1 - wet * 0.6));
+  set('amb_day', (1 - o.dark) * (0.2 + 0.32 * away) * (1 - wet * 0.7) * (1 - (o.snow || 0) * 0.6), 0.6);
+  set('amb_night', o.dark * (0.16 + 0.3 * away) * (1 - wet * 0.6), 0.6);
   set('amb_wind', Math.min(1, (o.wind || 0) * 0.55 + (o.snow || 0) * 0.25), 0.8);
   set('amb_rain', (o.rain || 0) * 0.55, 0.8);
   set('amb_storm', (o.storm || 0) * 0.6, 0.8);
   set('steps', o.moving ? 0.3 : 0, 0.06);
   if (synth) synth.fire.gain.setTargetAtTime((o.fire || 0) * 0.16 * (0.75 + Math.random() * 0.5), t, 0.08);
-  // nattens djur långt bort: en uggla eller en varg då och då
   const dt = lastEnv ? Math.min(0.2, t - lastEnv) : 0; lastEnv = t;
-  if (o.dark > 0.6 && !wet && (nightT -= dt) <= 0) {
-    nightT = 25 + Math.random() * 40;
-    play(Math.random() < 0.6 ? 'owl' : 'wolf', { vol: 0.22 + Math.random() * 0.15, pan: Math.random() * 1.6 - 0.8, out: busA });
-  }
+  if (t - lastRae > 1) { raeNear = false; droneOff(); }        // ute ur spelet (menyn): ingen Rå
+  if (!raeNear) forest(dt, o, away, wet);                      // skogen tystnar när Rået är nära
 }
 
 function setVol(k, v) {
@@ -217,7 +264,13 @@ export const sfx = {
   hurt() { play('hurt', { vol: 0.85 }) || (tone(170, 0.22, 'sawtooth', 0.28, -90), noise(0.12, 700, 0.3)); },
   down() { play('down', { vol: 0.8 }); },
   hit() { play('hit', { vol: 0.7 }) || (noise(0.1, 900, 0.35), tone(110, 0.1, 'square', 0.15, -40)); },
-  growl(kind) { play(kind === 'vatte' || kind === 'vattekung' ? 'goblin' : 'growl', { vol: 0.5, vary: 0.25 }) || tone(70, 0.5, 'sawtooth', 0.16, -25); },
+  growl(kind) {
+    if ((kind === 'rae' || kind === 'raemor') && has('rae_hit')) {   // Råets hugg: klor, bett och ett skrik rakt i örat
+      play('rae_hit', { vol: 1, vary: 0.1 }); play('rae_shriek', { vol: 0.55, vary: 0.15, delay: 0.05 });
+      tone(48, 0.5, 'sine', 0.6, -20); duck(0.1, 2.5); return;
+    }
+    play(kind === 'vatte' || kind === 'vattekung' ? 'goblin' : 'growl', { vol: 0.5, vary: 0.25 }) || tone(70, 0.5, 'sawtooth', 0.16, -25);
+  },
   poof() { play('poof', { vol: 0.6 }) || (noise(0.4, 600, 0.3), tone(240, 0.35, 'sine', 0.12, -180)); },
   lvl() { play('fire_up', { vol: 0.9 }); [392, 523, 659, 784].forEach((f, i) => tone(f, 0.28, 'triangle', 0.1, 0, i * 0.11)); },
   beacon() { play('beacon', { vol: 0.9 }) || [330, 440, 554, 659, 880].forEach((f, i) => tone(f, 0.4, 'triangle', 0.2, 0, i * 0.13)); },
@@ -234,46 +287,66 @@ export const sfx = {
   rae(list) {
     if (!ctx) return;
     const now = ctx.currentTime, H = 75;
+    let threat = 0, tense = false;
+    raeNear = false; lastRae = now;
     for (const r of list) {
       let s = raeState.get(r.id);
-      if (!s) { s = { step: now + 0.5, call: now + 1.5 + Math.random() * 2, breath: now }; raeState.set(r.id, s); }
+      if (!s) { s = { step: now + 0.5, call: now + 1.5 + Math.random() * 2, breath: now, n: 0 }; raeState.set(r.id, s); }
       s.seen = now;
       if (r.d > H) continue;
+      if (r.st <= 2 && r.d < 45) raeNear = true;
+      if ((r.st === 1 || r.st === 2) && r.d < 32) { tense = true; threat = Math.max(threat, (1 - r.d / 32) * (r.st === 2 ? 1 : 0.75)); }
       const v = loudness(r.d, H);
-      if (r.st === 0) {                                   // smyger: knäckta kvistar och ett läte då och då
+      if (r.st === 0) {                                   // smyger: grenar som knäcks under något tungt, ett läte då och då
         if (now >= s.step) {
-          s.step = now + 0.7 + Math.random() * 1.1;
+          s.step = now + 0.8 + Math.random() * 1.5;
           const o = place(r.pan, r.d, H);
-          noise(0.05, 2600, 0.5 * v, 'highpass', 0, o); tone(700 + Math.random() * 500, 0.04, 'square', 0.12 * v, -300, 0, o);
-          if (Math.random() < 0.45) noise(0.04, 3000, 0.35 * v, 'highpass', 0.09, o);
+          if (!play(Math.random() < 0.6 ? 'rae_snap' : 'twig', { out: o, vol: 0.85 * v, vary: 0.25 })) {
+            noise(0.05, 2600, 0.5 * v, 'highpass', 0, o); tone(700 + Math.random() * 500, 0.04, 'square', 0.12 * v, -300, 0, o);
+          }
         }
         if (now >= s.call) {
-          s.call = now + 7 + Math.random() * 5;
-          const o = place(r.pan, r.d, H);
-          if (Math.random() < 0.3) [0, 0.38, 0.62].forEach(dl => tone(190, 0.12, 'triangle', 0.4 * v, -60, dl, o));   // knackar på en stam
-          else moan(o, 0.28 * v, 0.9 + Math.random() * 0.2);
+          s.call = now + 6 + Math.random() * 6;
+          const o = place(r.pan, r.d, H), k = Math.random();
+          if (k < 0.25) play('rae_knock', { out: o, vol: 0.9 * v, vary: 0.05 }) || [0, 0.38, 0.62].forEach(dl => tone(190, 0.12, 'triangle', 0.4 * v, -60, dl, o));   // knackar på en stam
+          else if (k < 0.45) play('rae_growl', { out: o, vol: 0.8 * v, vary: 0.2 }) || moan(o, 0.28 * v, 0.8);
+          else play('rae_moan', { out: o, vol: 0.85 * v, rate: 0.8 + Math.random() * 0.25 }) || moan(o, 0.28 * v, 0.9 + Math.random() * 0.2);
         }
-      } else if (r.st === 1) {                            // stirrar: tung andning
+      } else if (r.st === 1) {                            // stirrar: tung, våt andning och ett morrande då och då
         if (now >= s.breath) {
-          s.breath = now + 2.3;
+          s.breath = now + 2.9 + Math.random() * 0.6; s.n++;
           const o = place(r.pan, r.d, H);
-          noise(1.0, 420, 0.5 * v, 'lowpass', 0, o, 0.45); noise(0.9, 300, 0.4 * v, 'lowpass', 1.15, o, 0.2);
+          if (s.n % 3 === 0 && play('rae_growl', { out: o, vol: 0.9 * v, rate: 0.85, vary: 0.1 })) { /* morrar */ }
+          else if (!play('rae_breath', { out: o, vol: 1 * v, vary: 0.12 })) { noise(1.0, 420, 0.5 * v, 'lowpass', 0, o, 0.45); noise(0.9, 300, 0.4 * v, 'lowpass', 1.15, o, 0.2); }
         }
-      } else if (r.st === 2) {                            // rusar: tunga, snabba steg
+      } else if (r.st === 2) {                            // rusar: tunga, snabba steg och brakande grenar
         if (now >= s.step) {
-          s.step = now + 0.27;
+          s.step = now + 0.26;
           const o = place(r.pan, r.d, H);
-          tone(62, 0.14, 'sine', 0.55 * v, -20, 0, o); noise(0.08, 380, 0.4 * v, 'lowpass', 0, o);
+          tone(58, 0.16, 'sine', 0.7 * v, -22, 0, o); noise(0.08, 380, 0.45 * v, 'lowpass', 0, o);
+          if (Math.random() < 0.3) play('rae_snap', { out: o, vol: 0.7 * v, vary: 0.3 });
         }
       }
     }
     for (const [id, s] of raeState) if (now - s.seen > 2) raeState.delete(id);
+    // hjärtat och den mörka tonen
+    if (tense) {
+      droneOn();
+      if (now >= heartT) { heartT = now + (1.05 - 0.62 * threat); heart(0.35 + 0.65 * threat); duck(0.2, 1.6); }
+    } else droneOff();
   },
-  raeStare(pan, d) { if (!ctx) return; const o = place(pan, d, 75); tone(46, 2.2, 'sine', 0.5 * loudness(d, 75), -8, 0, o); noise(0.5, 5200, 0.12 * loudness(d, 75), 'highpass', 0.05, o, 0.3); },
-  raeRun(pan, d) {                                        // skriket när det börjar rusa
+  raeStare(pan, d) {
     if (!ctx) return;
     const o = place(pan, d, 75), v = loudness(d, 75);
-    if (play('scream', { out: o, vol: 0.9 * v, vary: 0.15 })) return;
+    droneOn(); duck(0.15, 3);
+    tone(42, 2.6, 'sine', 0.6 * v, -8, 0, o);                                   // ett dovt tryck i magen
+    play('rae_growl', { out: o, vol: 0.9 * v, rate: 0.75, vary: 0.05 }) || noise(0.5, 5200, 0.12 * v, 'highpass', 0.05, o, 0.3);
+  },
+  raeRun(pan, d) {                                        // skriket när det börjar rusa
+    if (!ctx) return;
+    const o = place(pan, d, 75), v = Math.max(0.55, loudness(d, 75));
+    duck(0.05, 3); droneOn();
+    if (play('rae_shriek', { out: o, vol: 1 * v, vary: 0.12 }) || play('scream', { out: o, vol: 0.9 * v, vary: 0.15 })) { play('rae_growl', { out: o, vol: 0.7 * v, delay: 0.25 }); return; }
     const t = ctx.currentTime, os = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
     os.type = 'sawtooth'; os.frequency.setValueAtTime(260, t); os.frequency.exponentialRampToValueAtTime(880, t + 0.35); os.frequency.exponentialRampToValueAtTime(180, t + 1.1);
     bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = 0.9;
@@ -281,7 +354,7 @@ export const sfx = {
     os.connect(bp).connect(g).connect(o); os.start(t); os.stop(t + 1.2);
     noise(0.9, 2200, 0.35 * v, 'bandpass', 0, o, 0.05);
   },
-  raeShy(pan, d) { if (!ctx) return; moan(place(pan, d, 75), 0.3 * loudness(d, 75), 1.35); },
+  raeShy(pan, d) { if (!ctx) return; const o = place(pan, d, 75), v = loudness(d, 75); play('rae_moan', { out: o, vol: 0.8 * v, rate: 1.3 }) || moan(o, 0.3 * v, 1.35); },
   horn() { play('horn', { vol: 0.85, vary: 0.05 }) || (tone(98, 1.6, 'sawtooth', 0.14, 6), tone(147, 1.4, 'sawtooth', 0.08, 4, 0.05), noise(1.2, 400, 0.08, 'lowpass', 0, busS, 0.3)); },
   twang() { play('twang', { vol: 0.6 }) || (tone(420, 0.12, 'triangle', 0.14, -260), noise(0.08, 3500, 0.12, 'highpass')); },
   roar() { play('roar', { vol: 0.85 }) || (tone(55, 0.9, 'sawtooth', 0.22, -18), noise(0.8, 300, 0.3, 'lowpass', 0, busS, 0.1)); },

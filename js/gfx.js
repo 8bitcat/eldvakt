@@ -465,6 +465,33 @@ export class Gfx {
   }
 
   // ---------------------------------------------------------------- varje bild
+  // livsstapeln över väsendets huvud: syns när det är skadat eller nära (Rået bara när det är skadat, det ska smyga)
+  lifeBar(c, life, me) {
+    if (life === undefined) return;   // värden kör en äldre version
+    const base = BASE[c.type] || c.type, boss = !!(GUARD[c.type] && GUARD[c.type].size);
+    if (!c.bar) {
+      const W = boss ? 2.4 : 1.2, H = boss ? 0.22 : 0.16;
+      const mk = (color, op, w, h, ord) => {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color, transparent: true, opacity: op, depthWrite: false, fog: false }));
+        sp.scale.set(w, h, 1); sp.renderOrder = ord; g.add(sp); return sp;
+      };
+      const g = new THREE.Group();
+      const bg = mk('#0d0a08', 0.75, W + 0.1, H + 0.09, 6);
+      const lag = mk('#f3e6c8', 0.85, W, H, 7), fg = mk(boss ? '#ffb030' : '#e8402f', 1, W, H, 8);
+      g.visible = false; this.scene.add(g);
+      c.bar = { g, bg, lag, fg, W, H, lagV: life, top: ({ troll: 3.2, rae: 2.9, vatte: 1.35, skugga: 2.1, rovare: 2.15 }[base] || 2.2) };
+    }
+    const b = c.bar, hurt = life < 0.995;
+    const d = me ? Math.hypot(me.x - c.x, me.z - c.z) : 99;
+    const show = life > 0 && c.g.scale.x > 0.3 && (hurt ? d < 45 : base !== 'rae' && d < (boss ? 34 : 16));
+    b.g.visible = show;
+    if (!show) { b.lagV = life; return; }
+    b.lagV = b.lagV > life ? Math.max(life, b.lagV - (b.lagV - life) * 0.08 - 0.003) : life;   // den ljusa delen sjunker efter
+    const set = (sp, f) => { sp.visible = f > 0.002; sp.scale.x = b.W * f; sp.center.set(0.5 / Math.max(f, 0.002), 0.5); };
+    set(b.fg, life); set(b.lag, b.lagV);
+    b.g.position.set(c.x, b.top * c.g.scale.x + 0.3, c.z);
+  }
+
   frame(dt, S, myId, target) {
     this.time += dt;
     const me = S.pl[myId], night = S.phase === 'night';
@@ -529,7 +556,7 @@ export class Gfx {
 
     // väsen
     const seen = new Set();
-    for (const [id, type, x, z, rot, , st] of S.cr) {
+    for (const [id, type, x, z, rot, , st, , life] of S.cr) {
       seen.add(id);
       let c = this.creatures[id];
       const kind = CR_TYPES[type] || 'skugga';
@@ -577,8 +604,9 @@ export class Gfx {
       c.x = lerp(c.x, x, f); c.z = lerp(c.z, z, f); c.rot = angLerp(c.rot, rot, f);
       c.g.position.set(c.x, 0, c.z); c.g.rotation.y = c.rot;
       this.animCreature(c, dt);
+      this.lifeBar(c, life, me);
     }
-    for (const id in this.creatures) if (!seen.has(+id)) { this.scene.remove(this.creatures[id].g); delete this.creatures[id]; }
+    for (const id in this.creatures) if (!seen.has(+id)) { const c = this.creatures[id]; this.scene.remove(c.g); if (c.bar) this.scene.remove(c.bar.g); delete this.creatures[id]; }
 
     // pilar
     if (!this.arrows) { this.arrows = {}; this.arrowGeo = new THREE.CylinderGeometry(0.025, 0.025, 1.0, 4).rotateX(Math.PI / 2); this.arrowMat = new THREE.MeshBasicMaterial({ color: '#e8dcc0' }); }
